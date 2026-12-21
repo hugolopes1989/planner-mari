@@ -1267,18 +1267,6 @@ main section[hidden] { display: none; }
         <div class="pagbtn"><button type="button" data-dn="100">+ R$ 100</button><button type="button" data-dn="500">+ R$ 500</button><button type="button" data-dn="1000">+ R$ 1.000</button></div>
         <h3 style="margin-top:16px">Mês a mês</h3><div class="barras" id="dnBarras"></div>
       </div>
-      <div class="card" style="grid-column:1/-1">
-        <div class="card-header-icon"><h2>Faturamento da corretora</h2><span class="pill-tag pill-fam" id="ftPct"></span></div>
-        <div class="row" style="margin-top:10px">
-          <label class="muted" style="display:grid;gap:4px;flex:1 1 200px">Meta de faturamento por mês (R$)<input id="ftMeta" type="number" inputmode="decimal" min="0" step="100" placeholder="Ex.: 25000"></label>
-          <label class="muted" style="display:grid;gap:4px;flex:1 1 200px"><span id="ftMesTxt">Faturado no mês (R$)</span><input id="ftVal" type="number" inputmode="decimal" min="0" step="10"></label>
-        </div>
-        <div class="money" id="ftTotal" style="margin-top:14px"></div>
-        <p class="muted" style="margin:2px 0 8px" id="ftSub"></p>
-        <div class="bar"><i id="ftBar"></i></div>
-        <h3 style="margin-top:16px">Mês a mês</h3><div class="barras" id="ftBarras"></div>
-        <div class="dica" id="ftDica"></div>
-      </div>
     </div>
   </section>
 
@@ -1924,16 +1912,6 @@ main section[hidden] { display: none; }
     if (!$('dnMes').contains(document.activeElement)) $('dnMes').innerHTML = MESES.map((m, i) => `<option value="${a}-${pad(i + 1)}" ${a + '-' + pad(i + 1) === dnMesSel ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)} ${a}</option>`).join('');
     keep('dnVal', fin(dnMesSel).guardado || '');
     $('dnBarras').innerHTML = barrasMes('guardado', p.metaEcon / 12);
-    keep('ftMeta', p.metaFat || '');
-    $('ftMesTxt').textContent = 'Faturado em ' + MESES[mAtual - 1] + ' (R$)';
-    keep('ftVal', r.ft || '');
-    $('ftTotal').textContent = brl(r.ft);
-    $('ftSub').textContent = p.metaFat ? `de ${brl(p.metaFat)} em ${MESES[mAtual - 1]} · no ritmo atual, ${brl(r.ritmo)} no fim do mês` : 'faturado este mês · defina a meta mensal acima';
-    $('ftPct').textContent = p.metaFat ? Math.round(r.pctFt) + '% da meta' : 'Sem meta';
-    $('ftBar').style.width = Math.min(100, r.pctFt) + '%';
-    $('ftBarras').innerHTML = barrasMes('fat', p.metaFat);
-    const ants = []; for (let i = 1; i <= 3; i++) { const d = new Date(+a, mAtual - 1 - i, 1), v = fin(d.getFullYear() + '-' + pad(d.getMonth() + 1)).fat; if (v) ants.push(v); }
-    $('ftDica').innerHTML = '<b>DICA</b>' + esc(!p.metaFat ? 'Registre o faturamento de cada mês para acompanhar o crescimento da corretora.' : r.ft >= p.metaFat ? 'Meta do mês batida! Parabéns!' : ants.length ? `Nos últimos meses a média foi ${brl(media(ants))}. Faltam ${brl(p.metaFat - r.ft)} para a meta deste mês.` : `Faltam ${brl(p.metaFat - r.ft)} para a meta deste mês.`);
   }
 
   /* ---------- Dicas gerais ---------- */
@@ -1970,7 +1948,7 @@ main section[hidden] { display: none; }
     $('hjSeq').innerHTML = seqHTML(false);
     $('beSeq').innerHTML = seqHTML(true);
     const r = resumoDin();
-    $('hjDin').innerHTML = `<div class="seq-top"><div class="money" style="font-size:30px">${brl(r.tot)}</div><div class="muted">guardado em ${anoFin()}${p.metaEcon ? '<br>' + Math.round(r.pct) + '% de ' + brl(p.metaEcon) : ''}</div></div>${p.metaEcon ? `<div class="bar" style="margin-top:8px"><i style="width:${r.pct}%"></i></div>` : ''}${p.metaFat ? `<p class="muted" style="margin:10px 0 0">Corretora em ${MESES[+hoje.slice(5, 7) - 1]}: <b style="color:var(--ink)">${brl(r.ft)}</b> de ${brl(p.metaFat)}</p>` : ''}`;
+    $('hjDin').innerHTML = `<div class="seq-top"><div class="money" style="font-size:30px">${brl(r.tot)}</div><div class="muted">guardado em ${anoFin()}${p.metaEcon ? '<br>' + Math.round(r.pct) + '% de ' + brl(p.metaEcon) : ''}</div></div>${p.metaEcon ? `<div class="bar" style="margin-top:8px"><i style="width:${r.pct}%"></i></div>` : ''}`;
     const dl = dicas(); $('hjDica').textContent = dl[(+hoje.slice(8, 10)) % dl.length];
     if (tab === 'dinheiro') renderDinheiro();
     if (tab === 'jeito') {
@@ -1995,8 +1973,6 @@ main section[hidden] { display: none; }
     else if (id === 'dnMeta') setPref({ metaEcon: num() });
     else if (id === 'dnMes') { dnMesSel = t.value; render(); }
     else if (id === 'dnVal') put('financas', dnMesSel, { ...fin(dnMesSel), guardado: num() });
-    else if (id === 'ftMeta') setPref({ metaFat: num() });
-    else if (id === 'ftVal') { const ym = hoje.slice(0, 7); put('financas', ym, { ...fin(ym), fat: num() }); }
     else if (id === 'pfNome') setPref({ nome: t.value.trim() });
     else if (id === 'pfSono') setPref({ metaSono: Math.min(12, Math.max(4, parseFloat(t.value) || 7.5)) });
     else if (id === 'pfPag') setPref({ metaPag: Math.max(1, parseInt(t.value) || 20) });
