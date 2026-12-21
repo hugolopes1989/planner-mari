@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#162D50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Planner da Mari">
+<link rel="icon" type="image/png" href="assets/icone.png">
+<link rel="apple-touch-icon" href="assets/icone.png">
+<title>Planner 2027 da Mari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+:root {
+  --bg: #FAF7F2;
+  --bg-soft: #F3EDE2;
+  --card: #FFFFFF;
+  --ink: #162642;
+  --soft: #637087;
+  --line: #E6D8C0;
+  --manto: #162D50;
+  --manto-mid: #224375;
+  --manto-deep: #0E1D36;
+  --ouro: #C69B2E;
+  --ouro-bright: #E5C158;
+  --ouro-pale: #F7EFE0;
+  --familia: #B85D6F;
+  --familia-pale: #F9ECEF;
+  --salvia: #2A7B6F;
+  --salvia-pale: #E8F4F2;
+  --lavanda: #69569E;
+  --shadow: 0 8px 24px rgba(22, 45, 80, 0.06);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0C1526;
+  --bg-soft: #132038;
+  --card: #162542;
+  --ink: #F5F1E8;
+  --soft: #A7B4CA;
+  --line: #283A5E;
+  --ouro-pale: rgba(212, 175, 55, 0.14);
+  --familia-pale: rgba(184, 93, 111, 0.18);
+  --salvia-pale: rgba(42, 123, 111, 0.18);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  padding-bottom: 86px;
+}
+@media (min-width: 820px) { body { padding-bottom: 36px; } }
+
+h1, h2, h3, .serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  line-height: 1.12;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+h2 { font-size: 26px; font-weight: 700; }
+h3 { font-size: 21px; font-weight: 700; }
+
+button, input, select, textarea { font: inherit; font-size: 15px; color: inherit; }
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 16px;
+  font-weight: 700;
+  background: var(--bg-soft);
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+button:active { transform: scale(0.98); }
+
+input, select, textarea {
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 8px 13px;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--ouro);
+  box-shadow: 0 0 0 3px rgba(198, 155, 46, 0.18);
+}
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > input, .row > select { flex: 1 1 140px; }
+
+.btn-manto {
+  background: linear-gradient(135deg, var(--manto), var(--manto-mid));
+  color: #FFFFFF;
+  border: 1px solid rgba(229, 193, 88, 0.35);
+}
+.btn-ouro {
+  background: linear-gradient(135deg, #D4AF37, #B88B22);
+  color: #101E36;
+  font-weight: 800;
+}
+.btn-fam {
+  background: var(--familia);
+  color: #FFFFFF;
+}
+.x {
+  background: transparent;
+  color: var(--soft);
+  min-height: 34px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+.x:hover { color: var(--familia); }
+.muted { color: var(--soft); font-size: 13.5px; }
+
+ul.l { list-style: none; margin: 12px 0 0; padding: 0; }
+ul.l li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+ul.l li:first-child { border-top: 0; padding-top: 4px; }
+ul.l li > span { flex: 1; }
+
+.g2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 18px;
+}
+
+.bar {
+  height: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--manto), var(--ouro));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+.chk {
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  accent-color: var(--manto);
+  flex: none;
+  cursor: pointer;
+}
+
+/* Imagens e Animações */
+.bf-img {
+  width: 68px;
+  height: auto;
+  object-fit: contain;
+  flex: none;
+  transition: filter 0.45s ease, opacity 0.45s ease, transform 0.35s ease;
+}
+.bf-img.locked { filter: grayscale(100%) opacity(0.36); }
+.bf-img.ready {
+  filter: drop-shadow(0 6px 12px rgba(22, 45, 80, 0.16));
+  animation: floatSoft 3.4s ease-in-out infinite;
+}
+:root[data-theme="dark"] .bf-img.ready {
+  filter: drop-shadow(0 6px 14px rgba(229, 193, 88, 0.28));
+}
+@keyframes floatSoft {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ================= ABERTURA ================= */
+#abre {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: radial-gradient(circle at 50% 34%, #24477D 0%, #152B4D 52%, #0B172B 100%);
+  color: #FAF7F2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  overflow: hidden;
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+#abre.sai { opacity: 0; transform: scale(1.04); pointer-events: none; }
+#abre .sant {
+  width: min(44vw, 195px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 26px rgba(229, 193, 88, 0.30));
+  animation: surge 1.2s ease-out both;
+}
+#abre h1 {
+  font-size: clamp(38px, 9vw, 62px);
+  color: #FFFFFF;
+  margin-top: 10px;
+  animation: surge 1.2s 0.25s ease-out both;
+}
+#abre .fr {
+  max-width: 34ch;
+  font-size: clamp(16px, 3.8vw, 19px);
+  color: #F3E6C3;
+  margin: 10px 0 6px;
+  animation: surge 1.2s 0.5s ease-out both;
+}
+#abre .ref {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ouro-bright);
+  margin: 4px 0 24px;
+  animation: surge 1.2s 0.7s ease-out both;
+}
+#abre button {
+  background: linear-gradient(135deg, #E5C158, #C69B2E);
+  color: #0E1D36;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 0 30px;
+  min-height: 50px;
+  border-radius: 99px;
+  box-shadow: 0 8px 24px rgba(229, 193, 88, 0.35);
+  animation: surge 1.2s 0.9s ease-out both;
+}
+#voo { position: absolute; inset: 0; pointer-events: none; }
+#voo .bf-wrap {
+  position: absolute;
+  width: var(--s);
+  animation: fly var(--d) linear var(--dl) infinite;
+}
+#voo .bf-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(229, 193, 88, 0.22));
+}
+@keyframes fly {
+  0% { transform: translate(var(--x0), 108vh) rotate(-10deg) scale(0.92); opacity: 0; }
+  14% { opacity: 0.85; }
+  50% { transform: translate(var(--x1), 48vh) rotate(10deg) scale(1.04); }
+  88% { opacity: 0.85; }
+  100% { transform: translate(var(--x2), -18vh) rotate(-8deg) scale(0.92); opacity: 0; }
+}
+@keyframes surge { from { opacity: 0; transform: translateY(16px); } }
+
+/* ================= LOGIN (E-MAIL E SENHA) ================= */
+#authScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: radial-gradient(circle at 50% 25%, #203F70 0%, #122544 60%, #0B172B 100%);
+  color: #FAF7F2;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+body.bloqueado #authScreen { display: flex; }
+body.bloqueado header, body.bloqueado main, body.bloqueado .bnav { visibility: hidden; }
+body.carregando main { visibility: hidden; }
+
+.auth-box {
+  width: min(100%, 400px);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 193, 88, 0.35);
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.auth-sant {
+  width: 84px;
+  height: auto;
+  display: block;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 8px 16px rgba(229, 193, 88, 0.28));
+}
+.auth-box h2 { font-size: 32px; color: #FFFFFF; margin-top: 6px; }
+.auth-box p { color: #D8E0EE; font-size: 14px; margin: 6px 0 18px; }
+.auth-box form { display: grid; gap: 12px; text-align: left; }
+.auth-box label { font-size: 13px; font-weight: 600; color: #F3E6C3; display: grid; gap: 5px; }
+.auth-box input {
+  background: rgba(255, 255, 255, 0.95);
+  color: #162642;
+  border: 1.5px solid #D4AF37;
+}
+.auth-toggle {
+  margin-top: 14px;
+  background: transparent;
+  color: var(--ouro-bright);
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 34px;
+  text-decoration: underline;
+}
+#authErro { min-height: 1.4em; color: #FFB4C0; font-size: 13.5px; font-weight: 600; margin: 4px 0 0; text-align: center; }
+
+/* ================= HEADER ================= */
+header {
+  background:
+    linear-gradient(90deg, rgba(14, 29, 54, 0.92) 0%, rgba(14, 29, 54, 0.68) 58%, rgba(14, 29, 54, 0.28) 100%),
+    url('assets/banner-topo.jpg') right center / cover no-repeat,
+    linear-gradient(145deg, var(--manto-deep) 0%, var(--manto) 55%, var(--manto-mid) 100%);
+  color: #FFFFFF;
+  padding: 22px 0 18px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ouro);
+}
+@media (min-width: 820px) {
+  header {
+    background:
+      linear-gradient(90deg, rgba(14, 29, 54, 0.88) 0%, rgba(14, 29, 54, 0.48) 58%, rgba(14, 29, 54, 0.14) 100%),
+      url('assets/banner-topo.jpg') right center / cover no-repeat,
+      linear-gradient(145deg, var(--manto-deep) 0%, var(--manto) 55%, var(--manto-mid) 100%);
+    padding: 28px 0 0;
+  }
+}
+
+.hd-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+@media (min-width: 820px) { .hd-top { padding-right: 220px; } }
+header h1 {
+  font-size: clamp(30px, 5.5vw, 44px);
+  color: #FFFFFF;
+  font-weight: 700;
+  text-shadow: 0 2px 12px rgba(8, 16, 32, 0.55);
+}
+header h1 span { color: var(--ouro-bright); font-style: italic; }
+.ded {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(18px, 3vw, 22px);
+  color: #F6E9C8;
+  margin: 6px 0 2px;
+  text-shadow: 0 1px 8px rgba(8, 16, 32, 0.6);
+}
+.sig {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.02em;
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.theme-btn {
+  background: rgba(14, 29, 54, 0.55);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(229, 193, 88, 0.5);
+  color: var(--ouro-bright);
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 12.5px;
+}
+
+/* Navegação Desktop */
+nav.dnav {
+  display: none;
+  gap: 6px;
+  margin-top: 20px;
+}
+@media (min-width: 820px) { nav.dnav { display: flex; } }
+nav.dnav a {
+  color: rgba(255, 255, 255, 0.92);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 16px;
+  border-radius: 14px 14px 0 0;
+  background: rgba(14, 29, 54, 0.45);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 0;
+  transition: all 0.2s;
+}
+nav.dnav a:hover { background: rgba(22, 45, 80, 0.78); color: #FFFFFF; }
+nav.dnav a[aria-current] {
+  background: var(--bg);
+  color: var(--manto);
+  font-weight: 800;
+  border-color: var(--ouro);
+}
+:root[data-theme="dark"] nav.dnav a[aria-current] { color: var(--ouro-bright); }
+
+/* Navegação Mobile Inferior */
+.bnav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  background: var(--card);
+  border-top: 1.5px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 20px rgba(22, 45, 80, 0.08);
+}
+@media (min-width: 820px) { .bnav { display: none; } }
+.bnav a, .bnav button {
+  background: transparent;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+.bnav a[aria-current], .bnav button.on {
+  color: var(--manto);
+  background: var(--ouro-pale);
+}
+:root[data-theme="dark"] .bnav a[aria-current],
+:root[data-theme="dark"] .bnav button.on { color: var(--ouro-bright); }
+.bnav svg { width: 20px; height: 20px; }
+
+/* Drawer Mobile ("Mais") */
+#moreMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(11, 23, 43, 0.55);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+}
+#moreMenu.open { display: flex; }
+.more-sheet {
+  width: 100%;
+  background: var(--card);
+  border-top: 2px solid var(--ouro);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.more-sheet a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+}
+.more-sheet a[aria-current] {
+  border-color: var(--ouro);
+  background: var(--ouro-pale);
+}
+
+/* ================= MAIN & CARDS ================= */
+main { padding: 22px 0 36px; }
+main section[hidden] { display: none; }
+
+.hero-azul {
+  background: linear-gradient(135deg, var(--manto-deep) 0%, var(--manto) 60%, var(--manto-mid) 100%);
+  color: #FFFFFF;
+  border: 1.5px solid var(--ouro);
+  position: relative;
+  overflow: hidden;
+}
+.hero-azul .badge-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(229, 193, 88, 0.16);
+  border: 1px solid rgba(229, 193, 88, 0.45);
+  color: var(--ouro-bright);
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.hero-azul .big {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 6vw, 44px);
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 10px 0 8px;
+}
+.hero-azul p.quote {
+  color: #F3E6C3;
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.card-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.pill-ouro { background: var(--ouro-pale); color: #8C6812; border: 1px solid rgba(198, 155, 46, 0.4); }
+:root[data-theme="dark"] .pill-ouro { color: var(--ouro-bright); }
+.pill-fam { background: var(--familia-pale); color: var(--familia); border: 1px solid rgba(184, 93, 111, 0.35); }
+.pill-salvia { background: var(--salvia-pale); color: var(--salvia); border: 1px solid rgba(42, 123, 111, 0.35); }
+
+.prio { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.prio b {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ouro);
+  font-size: 24px;
+  width: 20px;
+  text-align: center;
+}
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chips button {
+  border: 1.5px solid var(--c, var(--manto));
+  background: transparent;
+  font-size: 13.5px;
+  min-height: 38px;
+  padding: 0 14px;
+}
+.chips button.on { background: var(--c, var(--manto)); color: #FFFFFF; }
+
+.cd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px dashed var(--line);
+}
+.cd:first-child { border-top: 0; padding-top: 2px; }
+.cd b {
+  font-size: 12.5px;
+  color: var(--manto);
+  background: var(--ouro-pale);
+  border: 1px solid rgba(198, 155, 46, 0.35);
+  padding: 3px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+:root[data-theme="dark"] .cd b { color: var(--ouro-bright); }
+
+.ganho { display: flex; gap: 14px; align-items: center; }
+
+/* Emblema Família */
+.fam-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 0 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+.fam-emblem-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 50%;
+}
+:root[data-theme="dark"] .fam-emblem-wrap {
+  background: radial-gradient(circle, rgba(250, 247, 242, 0.94) 56%, rgba(250, 247, 242, 0) 72%);
+}
+.fam-emblem img { width: 132px; height: auto; display: block; object-fit: contain; }
+
+/* ================= AGENDA ================= */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 14px;
+  text-align: center;
+}
+.cal b { font-size: 12px; color: var(--soft); padding-bottom: 4px; }
+.cal button {
+  min-height: 46px;
+  padding: 0;
+  border-radius: 12px;
+  font-weight: 700;
+  position: relative;
+  border: 1px solid transparent;
+}
+.cal button.on {
+  background: var(--manto);
+  color: #FFFFFF;
+  border-color: var(--ouro);
+}
+.cal button.td { box-shadow: inset 0 0 0 2px var(--ouro); }
+.cal button.fam-day::after {
+  content: "♥";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 9px;
+  color: var(--familia);
+}
+.cal button.on.fam-day::after { color: var(--ouro-bright); }
+.cal button i {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+}
+.cal button i u { width: 5px; height: 5px; border-radius: 50%; }
+.mhead { display: flex; align-items: center; gap: 8px; }
+.mhead h2 { flex: 1; text-align: center; text-transform: capitalize; }
+.tag { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* ================= METAS ================= */
+.meta h3 { font-size: 23px; margin: 10px 0 10px; }
+.etp { display: flex; gap: 8px; align-items: center; padding: 5px 0; }
+.etp span { flex: 1; }
+.pill {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+/* ================= FÉ ================= */
+.terco {
+  background: linear-gradient(145deg, var(--manto-deep), var(--manto));
+  color: #FFFFFF;
+  border: 1.5px solid var(--ouro);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.terco .big {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ouro-bright);
+  font-size: 32px;
+  font-weight: 700;
+}
+.terco-sant {
+  width: 82px;
+  height: auto;
+  object-fit: contain;
+  flex: none;
+  filter: drop-shadow(0 8px 16px rgba(229, 193, 88, 0.25));
+}
+@media (max-width: 420px) { .terco-sant { width: 62px; } }
+.nov {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+}
+.nov button {
+  padding: 0;
+  min-height: 42px;
+  border: 1.5px solid var(--ouro);
+  background: transparent;
+  font-weight: 800;
+}
+.nov button.on { background: var(--ouro); color: #101E36; }
+
+/* ================= BEM-ESTAR ================= */
+.cups { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+.cups button {
+  width: 42px;
+  padding: 0;
+  border: 1.5px solid var(--salvia);
+  background: transparent;
+  font-size: 16px;
+}
+.cups button.on { background: var(--salvia); color: #FFFFFF; }
+.moods { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+.moods button.on { background: var(--manto); color: var(--ouro-bright); border: 1px solid var(--ouro); }
+.scroll { overflow-x: auto; }
+.hg { border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+.hg th { font-weight: 700; color: var(--soft); text-align: left; white-space: nowrap; padding-right: 8px; }
+.hg td button { width: 28px; min-height: 28px; height: 28px; padding: 0; border-radius: 7px; border: 1px solid var(--line); }
+.week { display: flex; gap: 8px; align-items: flex-end; height: 110px; margin-top: 12px; }
+.week div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--soft);
+}
+.week i { width: 100%; background: linear-gradient(180deg, var(--ouro), var(--manto)); border-radius: 8px 8px 4px 4px; min-height: 4px; }
+
+/* ================= JARDIM ================= */
+.jard {
+  background: linear-gradient(160deg, var(--card) 0%, var(--ouro-pale) 100%);
+  border: 1.5px solid var(--ouro);
+  border-radius: 22px;
+  padding: 22px;
+  min-height: 260px;
+}
+.jgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.jgrid div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.jgrid img.j-bf {
+  width: 52px;
+  height: auto;
+  margin: 0 auto 4px;
+  display: block;
+  object-fit: contain;
+}
+</style>
+</head>
+<body>
+
+<!-- TELA DE ABERTURA -->
+<div id="abre" role="dialog" aria-label="Boas-vindas">
+  <div id="voo"></div>
+  <img src="assets/aparecida.webp" alt="Nossa Senhora Aparecida" class="sant">
+  <h1 id="abreOla" class="serif">Bom dia, Mari</h1>
+  <p class="fr" id="abreFrase"></p>
+  <p class="ref">“Nossa Senhora Aparecida, rogai por nós”</p>
+  <button type="button" id="entrar">Abrir meu Planner</button>
+</div>
+
+<!-- TELA DE ACESSO COM E-MAIL E SENHA -->
+<div id="authScreen" role="dialog" aria-label="Acesso ao Planner">
+  <div class="auth-box">
+    <img src="assets/aparecida.webp" alt="Nossa Senhora Aparecida" class="auth-sant">
+    <h2 class="serif" id="authTitle">Planner 2027 da Mari</h2>
+    <p id="authSub">Entre com seu e-mail e senha para acessar suas anotações.</p>
+    <form id="fAuth">
+      <label>E-mail
+        <input id="authEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" required>
+      </label>
+      <label>Senha
+        <input id="authPass" type="password" autocomplete="current-password" minlength="4" placeholder="••••••••" required>
+      </label>
+      <button type="submit" class="btn-ouro" id="authBtn" style="margin-top:4px">Entrar no Planner</button>
+      <p id="authErro" aria-live="polite"></p>
+    </form>
+    <p style="font-size:12px;opacity:.75;margin:12px 0 0">Suas anotações são criptografadas com a sua senha. Ninguém mais consegue lê-las, e por isso a senha não pode ser recuperada: guarde-a com carinho.</p>
+    <button type="button" class="btn-manto" id="bioEntrar" hidden style="width:100%;margin-top:12px;min-height:48px">Desbloquear com a digital</button>
+    <button type="button" class="auth-toggle" id="authSwitch">Primeiro acesso? Criar minha conta</button>
+  </div>
+</div>
+
+<!-- CABEÇALHO -->
+<header>
+  <div class="wrap" style="position:relative">
+    <div class="hd-top">
+      <div>
+        <h1>Planner 2027 <span>da Mari</span></h1>
+        <p class="ded">“Que 2027 seja nosso ano, que Deus consagre cada dia.”</p>
+      </div>
+    </div>
+    <p class="sig">
+      <span>Com amor, Hugo · Natal 2026</span>
+      <button type="button" class="theme-btn" id="toggleTheme" aria-label="Alternar tema">🌙 Modo Noite</button>
+    </p>
+
+    <nav class="dnav" id="dnav">
+      <a href="#hoje">Hoje</a>
+      <a href="#familia">Família</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#semana">Semana</a>
+      <a href="#fe">Fé</a>
+      <a href="#metas">Metas</a>
+      <a href="#bemestar">Bem-estar</a>
+      <a href="#jardim">Jardim</a>
+      <a href="#conta">Conta</a>
+    </nav>
+  </div>
+</header>
+
+<!-- NAVEGAÇÃO INFERIOR MOBILE -->
+<nav class="bnav" id="bnav" aria-label="Navegação principal">
+  <a href="#hoje">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    <span>Hoje</span>
+  </a>
+  <a href="#familia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>Família</span>
+  </a>
+  <a href="#agenda">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    <span>Agenda</span>
+  </a>
+  <a href="#fe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+    <span>Fé</span>
+  </a>
+  <button type="button" id="btnMore">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    <span>Mais</span>
+  </button>
+</nav>
+
+<!-- MENU EXPANDIDO MOBILE -->
+<div id="moreMenu" role="dialog" aria-label="Mais seções">
+  <div class="more-sheet" id="mnav">
+    <a href="#semana">📅 Semana</a>
+    <a href="#metas">🎯 Metas 2027</a>
+    <a href="#bemestar">🌿 Bem-estar</a>
+    <a href="#jardim">🦋 Jardim</a>
+    <a href="#conta" style="grid-column: 1 / -1">🔐 Conta & Sincronização</a>
+  </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<main class="wrap">
+
+  <!-- ABA: HOJE -->
+  <section id="s-hoje">
+    <div class="g2">
+      <div class="card hero-azul">
+        <span class="badge-gold" id="hjData"></span>
+        <div class="big" id="hjOla"></div>
+        <p class="quote" id="hjFrase"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header-icon">
+          <h2>3 prioridades de hoje</h2>
+          <span class="pill-tag pill-ouro">Essencial</span>
+        </div>
+        <p class="muted" style="margin:2px 0 0">O que, se for feito, já faz o dia valer?</p>
+        <div id="hjPrio"></div>
+      </div>
+
+      <div class="card">
+        <div class="ganho">
+          <img id="hjBfImg" src="assets/borboleta.webp" alt="Borboleta do dia" class="bf-img locked">
+          <div style="flex:1">
+            <div class="card-header-icon">
+              <h2>Borboleta do dia</h2>
+              <span class="pill-tag pill-ouro" id="hjPtsBadge">0/4 pts</span>
+            </div>
+            <p class="muted" style="margin:4px 0 10px" id="hjBfTxt"></p>
+            <div class="bar"><i id="hjBfBar"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-icon">
+          <h2>Datas da Família & Fé</h2>
+          <span class="pill-tag pill-fam">♥ Próximas</span>
+        </div>
+        <div id="hjCd" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-icon">
+          <h2>Hábitos de hoje</h2>
+          <span class="pill-tag pill-salvia">Rotina</span>
+        </div>
+        <div class="chips" id="hjHab"></div>
+      </div>
+
+      <div class="card">
+        <h2>Compromissos de hoje</h2>
+        <ul class="l" id="hjEv"></ul>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h2>Fechando o dia</h2>
+        <p class="muted" style="margin:4px 0 10px">O que deu certo hoje? Pelo que você agradece a Deus?</p>
+        <textarea id="hjRef" rows="3" placeholder="Escreva aqui sua reflexão de hoje..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: FAMÍLIA & LAR -->
+  <section id="s-familia" hidden>
+    <div class="g2">
+      <div class="card">
+        <div class="fam-emblem">
+          <div class="fam-emblem-wrap">
+            <img src="assets/familia.webp" alt="Emblema Família">
+          </div>
+          <span class="pill-tag pill-fam" style="margin-top:6px">♥ Nossas Raízes</span>
+        </div>
+        <h2 style="text-align:center">Datas especiais da família</h2>
+        <p class="muted" style="margin:4px 0 12px;text-align:center">Aniversários, celebrações e marcos da nossa casa.</p>
+        <form id="fFam" class="row">
+          <input id="fmTit" placeholder="Ex.: Almoço em família" aria-label="Evento" required>
+          <input id="fmData" type="date" aria-label="Data" style="flex:0 1 165px" required>
+          <button type="submit" class="btn-fam">+</button>
+          <label class="muted" style="display:flex;gap:6px;align-items:center;flex-basis:100%"><input type="checkbox" id="fmRep" class="chk" checked> Repete todo ano</label>
+        </form>
+        <ul class="l" id="famLista"></ul>
+      </div>
+
+      <div style="display:grid;gap:18px;align-content:start">
+        <div class="card">
+          <div class="card-header-icon">
+            <h2>Sonhos & Projetos juntos</h2>
+            <span class="pill-tag pill-ouro">2027</span>
+          </div>
+          <p class="muted" style="margin:2px 0 10px">Viagens, planos do casal e desejos para realizar.</p>
+          <form id="fSon" class="row">
+            <input id="soTit" placeholder="Uma viagem, um projeto, um sonho..." aria-label="Sonho" required>
+            <button type="submit" class="btn-manto">+</button>
+          </form>
+          <ul class="l" id="sonLista"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Cardápio da semana</h2>
+          <div id="cardapio" style="display:grid;gap:8px;margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h2>Lista de compras da casa</h2>
+          <form id="fComp" class="row" style="margin-top:12px">
+            <input id="cpTit" placeholder="Adicionar item" aria-label="Item" required>
+            <button type="submit" class="btn-manto">+</button>
+          </form>
+          <ul class="l" id="compLista"></ul>
+          <button type="button" class="x" id="limpar" style="margin-top:8px">Limpar itens comprados</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: AGENDA -->
+  <section id="s-agenda" hidden>
+    <div class="g2">
+      <div class="card">
+        <div class="mhead">
+          <button type="button" id="mPrev" aria-label="Mês anterior">‹</button>
+          <h2 id="mNome"></h2>
+          <button type="button" id="mNext" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="cal" id="cal"></div>
+        <p class="muted" style="margin:12px 0 0;font-size:12px">♥ Dias com coração marcam datas especiais da família.</p>
+      </div>
+
+      <div class="card">
+        <h2 id="diaNome" style="text-transform:capitalize"></h2>
+        <form id="fEv" style="display:grid;gap:8px;margin-top:12px">
+          <input id="evTit" placeholder="Novo compromisso" aria-label="Compromisso" required>
+          <div class="row">
+            <input id="evHora" type="time" aria-label="Horário">
+            <select id="evCat" aria-label="Categoria"></select>
+            <button type="submit" class="btn-manto">Adicionar</button>
+          </div>
+        </form>
+        <ul class="l" id="evLista"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: SEMANA -->
+  <section id="s-semana" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <div class="mhead">
+        <button type="button" id="wPrev" aria-label="Semana anterior">‹</button>
+        <h2 id="wNome"></h2>
+        <button type="button" id="wNext" aria-label="Próxima semana">›</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h2>Foco da semana</h2>
+        <input id="wFoco" style="margin-top:10px" placeholder="Uma palavra ou versículo para guiar a semana">
+        <h3 style="margin-top:18px">Tarefas da semana</h3>
+        <form id="fWt" class="row" style="margin-top:8px">
+          <input id="wtTit" placeholder="Adicionar tarefa" aria-label="Tarefa" required>
+          <button type="submit" class="btn-manto">+</button>
+        </form>
+        <ul class="l" id="wtLista"></ul>
+      </div>
+
+      <div class="card">
+        <h2>A semana de relance</h2>
+        <div id="wDias" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <h2>Revisão da semana</h2>
+        <div class="g2" style="margin-top:12px">
+          <label><b>Minhas vitórias</b><textarea id="wVit" rows="3" style="margin-top:6px"></textarea></label>
+          <label><b>O que aprendi</b><textarea id="wApr" rows="3" style="margin-top:6px"></textarea></label>
+          <label><b>Para a próxima semana</b><textarea id="wProx" rows="3" style="margin-top:6px"></textarea></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: FÉ & DEVOÇÃO -->
+  <section id="s-fe" hidden>
+    <div class="g2">
+      <div class="card terco">
+        <div style="flex:1">
+          <span class="pill-tag" style="background:rgba(229,193,88,0.2);color:#F7DF8B;border:1px solid rgba(229,193,88,0.4)">Nossa Senhora Aparecida</span>
+          <div class="big" id="feMist" style="margin:10px 0 4px"></div>
+          <p style="margin:0 0 16px;color:#DCE4F2;font-size:14px" id="feDia"></p>
+          <button type="button" id="feTerco" class="btn-ouro"></button>
+        </div>
+        <img src="assets/aparecida.webp" alt="Nossa Senhora Aparecida" class="terco-sant">
+      </div>
+
+      <div class="card">
+        <div class="card-header-icon">
+          <h2>Novena de 9 dias</h2>
+          <span class="pill-tag pill-ouro">Devoção</span>
+        </div>
+        <input id="novNome" style="margin-top:10px" placeholder="Por qual intenção é esta novena?">
+        <div class="nov" id="nov"></div>
+        <p class="muted" id="novTxt" style="margin:10px 0 0"></p>
+      </div>
+
+      <div class="card">
+        <h2>Minhas intenções de oração</h2>
+        <form id="fInt" class="row" style="margin-top:12px">
+          <input id="inTit" placeholder="Por quem ou pelo que vou rezar" aria-label="Intenção" required>
+          <button type="submit" class="btn-manto">+</button>
+        </form>
+        <ul class="l" id="intLista"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Graças alcançadas</h2>
+        <p class="muted" style="margin:4px 0 0">Marque uma intenção como graça alcançada para eternizar aqui.</p>
+        <ul class="l" id="graLista"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: METAS -->
+  <section id="s-metas" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <h2>Metas para 2027</h2>
+      <p class="muted" style="margin:4px 0 0">Divida cada meta em passos pequenos. A barra dourada sobe a cada etapa concluída.</p>
+      <form id="fMeta" class="row" style="margin-top:12px">
+        <input id="mtTit" placeholder="Ex.: Ler 12 livros ou planejar nossa viagem" aria-label="Meta" required>
+        <select id="mtArea" aria-label="Área"></select>
+        <button type="submit" class="btn-manto">Adicionar</button>
+      </form>
+    </div>
+    <div class="g2" id="metaLista"></div>
+  </section>
+
+  <!-- ABA: BEM-ESTAR -->
+  <section id="s-bemestar" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <div class="row">
+        <h2 style="flex:1">Meu bem-estar</h2>
+        <input id="bDia" type="date" style="flex:0 1 175px" aria-label="Dia">
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h3>Hidratação (Água)</h3>
+        <p class="muted" style="margin:2px 0 0">Toque em cada copo que beber hoje</p>
+        <div class="cups" id="cups"></div>
+      </div>
+
+      <div class="card">
+        <h3>Como me sinto hoje</h3>
+        <div class="moods" id="moods"></div>
+        <label class="muted" for="bSono" style="display:block;margin-top:14px">Horas de sono</label>
+        <input id="bSono" type="number" min="0" max="14" step="0.5" style="max-width:120px;margin-top:4px">
+      </div>
+
+      <div class="card">
+        <h3>Hoje sou grata por…</h3>
+        <textarea id="bGrat" rows="4" style="margin-top:8px" placeholder="Três bênçãos ou momentos bons de hoje"></textarea>
+      </div>
+
+      <div class="card">
+        <h3>Água nos últimos 7 dias</h3>
+        <div class="week" id="week"></div>
+      </div>
+
+      <div class="card" style="grid-column:1/-1">
+        <div class="mhead">
+          <button type="button" id="hPrev" aria-label="Mês anterior">‹</button>
+          <h3 id="hNome" style="flex:1;text-align:center;text-transform:capitalize"></h3>
+          <button type="button" id="hNext" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="scroll" style="margin-top:12px"><table class="hg" id="hGrid"></table></div>
+        <form id="fHab" class="row" style="margin-top:14px">
+          <input id="hbTit" placeholder="Novo hábito, ex.: caminhar 20 min" aria-label="Hábito" required>
+          <button type="submit" class="btn-manto">Criar hábito</button>
+        </form>
+        <ul class="l" id="habLista"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: JARDIM DE BORBOLETAS -->
+  <section id="s-jardim" hidden>
+    <div class="jard">
+      <div class="row">
+        <div style="flex:1">
+          <h2>Jardim de Borboletas da Mari</h2>
+          <p style="margin:6px 0 0">Cada dia completo traz uma nova borboleta em aquarela e ouro para o seu jardim.</p>
+        </div>
+        <div class="serif" id="jCount" style="font-size:46px;font-weight:700;color:var(--manto)">0</div>
+      </div>
+      <p class="muted" style="margin:10px 0 0">Um dia completo soma 4 pontos: cada prioridade concluída, cada hábito marcado, 6 copos de água, a gratidão escrita e o terço rezado valem 1 ponto.</p>
+      <div class="jgrid" id="jGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABA: CONTA & SINCRONIZAÇÃO -->
+  <section id="s-conta" hidden>
+    <div class="card" style="max-width:540px">
+      <h2>Minha Conta & Acesso</h2>
+      <p class="muted" style="margin:6px 0 14px" id="contaInfo"></p>
+      <div style="padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px">
+        <div class="muted" style="font-size:12px">E-mail conectado</div>
+        <strong id="contaEmail" style="font-size:15px">—</strong>
+      </div>
+      <form id="fSenha" style="display:grid;gap:10px">
+        <label>Nova senha (mínimo 4 caracteres)
+          <input id="snNova" type="password" autocomplete="new-password" minlength="4" required>
+        </label>
+        <label>Repita a nova senha
+          <input id="snConf" type="password" autocomplete="new-password" minlength="4" required>
+        </label>
+        <button type="submit" class="btn-manto">Atualizar senha</button>
+        <p id="snMsg" style="margin:0;font-weight:700" aria-live="polite"></p>
+      </form>
+      <p class="muted" style="margin:12px 0 0">Ao trocar a senha, sua chave de criptografia é protegida de novo com a senha nova. Se esquecer a senha, as anotações não podem ser recuperadas.</p>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)"><h3>Digital neste aparelho</h3><p class="muted" style="margin:4px 0 10px" id="bioInfo">Depois de ativar, você abre o planner com a digital ou o desbloqueio do celular, sem digitar a senha.</p><div class="row"><button type="button" class="btn-ouro" id="bioAtivar">Ativar digital</button><button type="button" class="x" id="bioDesativar" hidden>Desativar neste aparelho</button></div><p id="bioMsg" style="margin:8px 0 0;font-weight:700" aria-live="polite"></p></div>
+      <button type="button" class="x" id="btnSair" style="margin-top:14px;color:var(--familia)">Sair / Trancar Planner</button>
+    </div>
+  </section>
+
+  <p class="muted" id="sync" style="text-align:center;margin-top:26px;font-size:12.5px"></p>
+</main>
+
+<script>
+{
+  const SUPABASE_URL = 'https://jeddrjwzswjuhqwpacsa.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_oDZonolpYDkjzQS7Ngc2wQ_8Wzl8FnK';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+  const addD = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const fmt = (s, o) => parse(s).toLocaleDateString('pt-BR', o);
+  const hoje = iso(new Date());
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  const BF_HUES = [0, 12, -14, 22, -8, 18, -22, 6];
+  const BFC = ['#D4AF37', '#224375', '#B85D6F', '#2A7B6F', '#69569E', '#C69B2E', '#3A66A8', '#C97B84'];
+
+  const FRASES = [
+    'Cada dia é uma página nova. Escreva com fé e leveza.',
+    'Devagar também se chega, e de mãos dadas em família se chega mais longe.',
+    'Entregue a Nossa Senhora as preocupações e fique com a paz.',
+    'Seu cuidado com todos também precisa chegar até você.',
+    'Pequenos passos todos os dias constroem um 2027 abençoado.',
+    'Hoje é dia de gratidão pelo lar e pelo amor que construímos.',
+    'A casa fica leve quando o coração está em paz.',
+    'Você não precisa dar conta de tudo. Só do que realmente importa.',
+    'Onde há fé e amor, sempre há caminho.',
+    'Que o manto azul de Aparecida cubra a nossa família hoje.',
+    'O que você planta com carinho floresce no tempo de Deus.',
+    'Celebre as vitórias pequenas, elas também contam.',
+    'Toda borboleta já foi casulo. Tudo tem seu tempo perfeito.',
+    'Nossa família é o nosso maior projeto, e ele está ficando lindo.',
+    'A oração da manhã é a chave que abre todas as portas do dia.',
+    'Respire, sorria e comece pelo primeiro passo.',
+    'Coragem é seguir em frente com Deus ao lado.',
+    'Seja gentil consigo mesma como é com os outros.',
+    'Um dia de cada vez, uma bênção de cada vez.',
+    'Descansar também faz parte do plano.',
+    'Confie: o que é seu está guardado.',
+    'Você é mais forte do que imagina e mais amada do que sabe.',
+    'Hoje é um bom dia para recomeçar.',
+    'Quem semeia alegria colhe paz.',
+    'Nada é pequeno quando é feito com amor.',
+    'Aparecida, Mãe e Rainha, segura a minha mão hoje.'
+  ];
+  const fraseDo = s => { const d = parse(s), a = new Date(d.getFullYear(), 0, 0); return FRASES[Math.floor((d - a) / 864e5) % FRASES.length]; };
+
+  const MIST = ['Mistérios Gloriosos', 'Mistérios Gozosos', 'Mistérios Dolorosos', 'Mistérios Gloriosos', 'Mistérios Luminosos', 'Mistérios Dolorosos', 'Mistérios Gozosos'];
+  const AREAS = { 'Família': '#B85D6F', 'Fé': '#69569E', 'Saúde': '#2A7B6F', 'Pessoal': '#C69B2E', 'Finanças': '#224375', 'Trabalho': '#3B66A3', 'Casa': '#9C6B43' };
+  const CATS = { 'Família': '#B85D6F', 'Fé': '#69569E', 'Trabalho': '#224375', 'Saúde': '#2A7B6F', 'Pessoal': '#C69B2E' };
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const MOODS = ['Abençoada', 'Feliz', 'Tranquila', 'Cansada', 'Sensível'];
+  const WEEK_FIELDS = { wFoco: 'foco', wVit: 'vit', wApr: 'apr', wProx: 'prox' };
+
+  const COLS = ['eventos', 'metas', 'compras', 'cardapio', 'familia', 'dias', 'habitos', 'intencoes', 'semanas', 'sonhos', 'novena'];
+  const S = {};
+  const limpar = () => COLS.forEach(c => S[c] = {});
+  limpar();
+
+  let supa = null, userEmail = '', autenticado = false, modoCadastro = false, DEK = null;
+
+  /* ---------- Criptografia (AES-GCM 256, chave protegida pela senha) ---------- */
+  const te = new TextEncoder(), td = new TextDecoder();
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  async function kekDe(senha, salt) {
+    const base = await crypto.subtle.importKey('raw', te.encode(senha), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function embrulhar(senha, dekRaw) {
+    const salt = rnd(16), iv = rnd(12), kek = await kekDe(senha, salt);
+    return { salt: b64(salt), iv: b64(iv), wrapped: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, dekRaw)) };
+  }
+  async function desembrulhar(senha, k) {
+    const kek = await kekDe(senha, unb64(k.salt));
+    const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(k.iv) }, kek, unb64(k.wrapped));
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
+  }
+  async function cifrar(obj) {
+    const iv = rnd(12);
+    return { iv: b64(iv), data: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, DEK, te.encode(JSON.stringify(obj)))) };
+  }
+  async function decifrar(r) {
+    return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.iv) }, DEK, unb64(r.data))));
+  }
+
+  /* ---------- Gravação item a item (sem um aparelho apagar o outro) ---------- */
+  const fila = {};
+  let pendentes = 0;
+  const status = t => { $('sync').textContent = t; };
+  async function enviar(c, id) {
+    if (!supa || !DEK) return;
+    pendentes++; status('Salvando…');
+    try {
+      const o = S[c][id];
+      if (o === undefined) {
+        const { error } = await supa.from('planner_items').delete().eq('col', c).eq('item_id', id);
+        if (error) throw error;
+      } else {
+        const x = await cifrar(o);
+        const { error } = await supa.from('planner_items').upsert({ col: c, item_id: id, iv: x.iv, data: x.data, updated_at: new Date().toISOString() });
+        if (error) throw error;
+      }
+      if (--pendentes === 0) status('Tudo salvo e protegido · celular e computador sincronizados.');
+    } catch (e) {
+      pendentes--; status('Sem conexão agora. Vou tentar salvar de novo.');
+      setTimeout(() => agendar(c, id, 10), 5000);
+    }
+  }
+  function agendar(c, id, ms = 700) { clearTimeout(fila[c + '/' + id]); fila[c + '/' + id] = setTimeout(() => enviar(c, id), ms); }
+  function put(c, id, o) { S[c][id] = o; render(); agendar(c, id, 0); }
+  function del(c, id) { delete S[c][id]; render(); agendar(c, id, 0); }
+  const editar = (c, id, o) => { S[c][id] = o; agendar(c, id); };
+
+  async function carregarTudo() {
+    const { data, error } = await supa.from('planner_items').select('col,item_id,iv,data');
+    if (error) throw error;
+    const novo = {}; COLS.forEach(c => novo[c] = {});
+    for (const r of data || []) { if (novo[r.col]) { try { novo[r.col][r.item_id] = await decifrar(r); } catch (e) {} } }
+    COLS.forEach(c => S[c] = novo[c]);
+  }
+
+  const dia = d => S.dias[d] || {};
+  const setDia = (d, p) => put('dias', d, { ...dia(d), ...p });
+
+  /* Tema */
+  let tema = 'light';
+  try { tema = localStorage.getItem('mari-theme') || 'light'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', tema);
+  const updateThemeBtn = () => { $('toggleTheme').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Noite'; };
+  updateThemeBtn();
+  $('toggleTheme').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('mari-theme', next); } catch (e) {}
+    updateThemeBtn();
+  });
+
+  /* Abertura */
+  const h = new Date().getHours();
+  const ola = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', Mari';
+  $('abreOla').textContent = ola;
+  $('abreFrase').textContent = fraseDo(hoje);
+  $('voo').innerHTML = Array.from({ length: 10 }, (_, i) => {
+    const s = 34 + Math.random() * 28;
+    return `<div class="bf-wrap" style="--s:${s}px;--d:${9 + Math.random() * 6}s;--dl:${-Math.random() * 10}s;--x0:${Math.random() * 94}vw;--x1:${Math.random() * 94}vw;--x2:${Math.random() * 94}vw;left:0;top:0"><img src="assets/borboleta.webp" alt="" style="filter:hue-rotate(${BF_HUES[i % BF_HUES.length]}deg)"></div>`;
+  }).join('');
+  let abertura = true;
+  $('entrar').addEventListener('click', () => {
+    abertura = false;
+    $('abre').classList.add('sai');
+    setTimeout(() => $('abre')?.remove(), 800);
+    if (!autenticado) { document.body.classList.add('bloqueado'); setTimeout(() => ($('authEmail').value ? $('authPass') : $('authEmail')).focus(), 850); }
+  });
+
+  /* Navegação */
+  let tab = 'hoje', ano = 2027, mes = 0, sel, bDia = hoje, hAno = 2027, hMes = 0;
+  const n = new Date();
+  if (n.getFullYear() >= 2027) { ano = hAno = n.getFullYear(); mes = hMes = n.getMonth(); }
+  sel = hoje >= '2027-01-01' ? hoje : '2027-01-01';
+  const seg = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return iso(d); };
+  let wk = seg(sel);
+  $('bDia').value = bDia;
+  $('evCat').innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join('');
+  $('mtArea').innerHTML = Object.keys(AREAS).map(c => `<option>${c}</option>`).join('');
+
+  function route() {
+    tab = (location.hash || '#hoje').slice(1);
+    if (!$('s-' + tab)) tab = 'hoje';
+    document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 's-' + tab);
+    document.querySelectorAll('#dnav a, #bnav a, #mnav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab));
+    $('btnMore').classList.toggle('on', ['semana', 'metas', 'bemestar', 'jardim', 'conta'].includes(tab));
+    $('moreMenu').classList.remove('open');
+    render();
+  }
+  addEventListener('hashchange', route);
+  $('btnMore').addEventListener('click', () => $('moreMenu').classList.toggle('open'));
+  $('moreMenu').addEventListener('click', e => { if (e.target === $('moreMenu')) $('moreMenu').classList.remove('open'); });
+
+  const evDe = d => Object.entries(S.eventos).filter(([, e]) => e.data === d).sort((a, b) => (a[1].hora || '99').localeCompare(b[1].hora || '99'));
+  const famDe = d => Object.entries(S.familia).filter(([, f]) => f.data === d || (f.rep && f.data && f.data.slice(5) === d.slice(5) && d >= f.data.slice(0, 4) + '-01-01'));
+  const proxima = f => { if (!f.rep) return f.data; let y = +hoje.slice(0, 4), d = y + f.data.slice(4); if (d < hoje) d = (y + 1) + f.data.slice(4); return d; };
+  const evLi = ([id, e]) => `<li><span class="tag" style="background:${CATS[e.cat] || '#224375'}"></span><span><b>${esc(e.hora || '')}</b> ${esc(e.tit)}</span><button type="button" class="x" data-del="eventos" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`;
+  const habs = () => Object.entries(S.habitos).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  function pontos(d) {
+    const x = dia(d);
+    return (x.prio || []).filter(p => p && p.ok && p.t).length + Object.values(x.hab || {}).filter(Boolean).length + ((x.agua || 0) >= 6 ? 1 : 0) + (x.grat ? 1 : 0) + (x.terco ? 1 : 0);
+  }
+  const keep = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v ?? ''; };
+
+  function render() {
+    /* HOJE */
+    $('hjData').textContent = fmt(hoje, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('hjOla').textContent = ola + '!';
+    $('hjFrase').textContent = fraseDo(hoje);
+
+    const dh = dia(hoje), pr = dh.prio || [{}, {}, {}];
+    if (!$('hjPrio').contains(document.activeElement)) {
+      $('hjPrio').innerHTML = [0, 1, 2].map(i => `
+        <div class="prio">
+          <b>${i + 1}</b>
+          <input type="checkbox" class="chk" data-pok="${i}" ${pr[i]?.ok ? 'checked' : ''} aria-label="Concluída">
+          <input data-ptx="${i}" value="${esc(pr[i]?.t || '')}" placeholder="Prioridade ${i + 1}">
+        </div>`).join('');
+    }
+
+    const pt = Math.min(pontos(hoje), 4);
+    $('hjPtsBadge').textContent = `${pt}/4 pts`;
+    const bfImg = $('hjBfImg');
+    bfImg.classList.toggle('locked', pt < 4);
+    bfImg.classList.toggle('ready', pt >= 4);
+    $('hjBfTxt').textContent = pt >= 4
+      ? 'Conquistada! Sua borboleta já está voando no Jardim.'
+      : `Faltam ${4 - pt} ponto${4 - pt > 1 ? 's' : ''} para ela ganhar cor e voar para o Jardim.`;
+    $('hjBfBar').style.width = (pt / 4 * 100) + '%';
+
+    const hb = habs();
+    $('hjHab').innerHTML = hb.length
+      ? hb.map(([id, x]) => `<button type="button" style="--c:${x.cor}" class="${(dh.hab || {})[id] ? 'on' : ''}" data-hb="${esc(id)}" data-d="${hoje}">${esc(x.nome)}</button>`).join('')
+      : '<p class="muted" style="margin:0">Crie seus hábitos na aba <a href="#bemestar" style="color:var(--manto);font-weight:700">Bem-estar</a>.</p>';
+
+    const eh = evDe(hoje);
+    const fh = famDe(hoje).map(([, f]) => `<li><span class="tag" style="background:var(--familia)"></span><span><b>Data especial:</b> ${esc(f.tit)}</span></li>`);
+    $('hjEv').innerHTML = (fh.length || eh.length)
+      ? fh.join('') + eh.map(evLi).join('')
+      : '<li><span class="muted">Dia livre de compromissos. Aproveite com paz!</span></li>';
+
+    const cds = Object.values(S.familia)
+      .filter(f => f.data).map(f => ({ ...f, data: proxima(f) }))
+      .filter(f => f.data >= hoje)
+      .sort((a, b) => a.data.localeCompare(b.data))
+      .slice(0, 6);
+    $('hjCd').innerHTML = cds.length ? cds.map(c => {
+      const diff = Math.round((parse(c.data) - parse(hoje)) / 864e5);
+      const label = diff === 0 ? 'É hoje! 🎉' : diff === 1 ? 'Amanhã' : `${diff} dias (${fmt(c.data, { day: '2-digit', month: '2-digit' })})`;
+      return `<div class="cd"><span>${esc(c.tit)}</span><b>${label}</b></div>`;
+    }).join('') : '<p class="muted" style="margin:0">Adicione datas na aba Família.</p>';
+    keep('hjRef', dh.ref);
+
+    /* FAMÍLIA */
+    const fm = Object.entries(S.familia).sort((a, b) => (a[1].rep ? a[1].data.slice(5) : a[1].data || '9').localeCompare(b[1].rep ? b[1].data.slice(5) : b[1].data || '9'));
+    $('famLista').innerHTML = fm.length
+      ? fm.map(([id, x]) => `<li><span class="tag" style="background:var(--familia)"></span><span>${x.data ? '<b>' + esc(fmt(x.data, x.rep ? { day: '2-digit', month: 'long' } : { day: '2-digit', month: 'long', year: 'numeric' })) + '</b> · ' : ''}${esc(x.tit)}${x.rep ? ' <span class="muted">· todo ano</span>' : ''}</span><button type="button" class="x" data-del="familia" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`).join('')
+      : '<li><span class="muted">Adicione aniversários e datas importantes da família.</span></li>';
+
+    const so = Object.entries(S.sonhos).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+    $('sonLista').innerHTML = so.length
+      ? so.map(([id, x]) => `<li><input type="checkbox" class="chk" data-son="${esc(id)}" ${x.ok ? 'checked' : ''} aria-label="Realizado"><span style="${x.ok ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.tit)}${x.ok ? ' · realizado! ✨' : ''}</span><button type="button" class="x" data-del="sonhos" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`).join('')
+      : '<li><span class="muted">Escreva aqui os sonhos e projetos de vocês para 2027.</span></li>';
+
+    if (!$('cardapio').contains(document.activeElement)) {
+      $('cardapio').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `
+        <label style="display:grid;grid-template-columns:6.2em 1fr;gap:8px;align-items:center">
+          <b>${DIAS[i]}</b>
+          <input data-card="${i}" value="${esc((S.cardapio[i] || {}).txt || '')}" placeholder="Sugestão de refeição">
+        </label>`).join('');
+    }
+
+    const cp = Object.entries(S.compras).sort((a, b) => (a[1].ok - b[1].ok) || (a[1].t - b[1].t));
+    $('compLista').innerHTML = cp.length
+      ? cp.map(([id, x]) => `<li><input type="checkbox" class="chk" data-comp="${esc(id)}" ${x.ok ? 'checked' : ''} aria-label="Comprado"><span style="${x.ok ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(x.tit)}</span><button type="button" class="x" data-del="compras" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`).join('')
+      : '<li><span class="muted">Lista de compras vazia.</span></li>';
+
+    /* AGENDA */
+    const ini = new Date(ano, mes, 1);
+    $('mNome').textContent = ini.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const nd = new Date(ano, mes + 1, 0).getDate();
+    let calHtml = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<b>${x}</b>`).join('') + '<span></span>'.repeat(ini.getDay());
+    for (let d = 1; d <= nd; d++) {
+      const k = ano + '-' + pad(mes + 1) + '-' + pad(d);
+      const ev = evDe(k);
+      const isFam = famDe(k).length > 0;
+      calHtml += `<button type="button" data-dia="${k}" class="${k === sel ? 'on ' : ''}${k === hoje ? 'td ' : ''}${isFam ? 'fam-day' : ''}">${d}<i>${ev.slice(0, 3).map(([, e]) => `<u style="background:${CATS[e.cat] || '#C69B2E'}"></u>`).join('')}</i></button>`;
+    }
+    $('cal').innerHTML = calHtml;
+    $('diaNome').textContent = fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' });
+    const es = evDe(sel);
+    const fs = famDe(sel).map(([, f]) => `<li><span class="tag" style="background:var(--familia)"></span><span><b>Data da Família:</b> ${esc(f.tit)}</span></li>`);
+    $('evLista').innerHTML = (fs.length || es.length)
+      ? fs.join('') + es.map(evLi).join('')
+      : '<li><span class="muted">Nada marcado neste dia.</span></li>';
+
+    /* SEMANA */
+    const w = S.semanas[wk] || {};
+    $('wNome').textContent = fmt(wk, { day: 'numeric', month: 'short' }) + ' a ' + fmt(addD(wk, 6), { day: 'numeric', month: 'short' });
+    keep('wFoco', w.foco); keep('wVit', w.vit); keep('wApr', w.apr); keep('wProx', w.prox);
+    const wt = w.tarefas || [];
+    $('wtLista').innerHTML = wt.length
+      ? wt.map((t, i) => `<li><input type="checkbox" class="chk" data-wt="${i}" ${t.ok ? 'checked' : ''} aria-label="Feita"><span style="${t.ok ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(t.tit)}</span><button type="button" class="x" data-wtdel="${i}" aria-label="Apagar">✕</button></li>`).join('')
+      : '<li><span class="muted">Sem tarefas adicionadas ainda.</span></li>';
+
+    $('wDias').innerHTML = Array.from({ length: 7 }, (_, i) => {
+      const d = addD(wk, i), ev = evDe(d), fmDay = famDe(d), p = Math.min(pontos(d), 4);
+      const labels = [...fmDay.map(([, f]) => '♥ ' + esc(f.tit)), ...ev.map(([, e]) => esc(e.tit))];
+      const bfMini = p >= 4 ? `<img src="assets/borboleta.webp" alt="Dia completo" style="width:28px;height:auto;display:block;filter:hue-rotate(${BF_HUES[parse(d).getDate() % BF_HUES.length]}deg)">` : '';
+      return `<div class="cd"><span><strong>${DIAS[parse(d).getDay()].slice(0, 3)} ${parse(d).getDate()}</strong> · ${labels.length ? labels.join(', ') : '<span class="muted">livre</span>'}</span><span>${bfMini}</span></div>`;
+    }).join('');
+
+    /* FÉ */
+    const wd = parse(hoje).getDay();
+    $('feMist').textContent = MIST[wd];
+    $('feDia').textContent = DIAS[wd] + ' · ' + fmt(hoje, { day: 'numeric', month: 'long' });
+    $('feTerco').textContent = dh.terco ? 'Terço rezado hoje ✓' : 'Marcar terço de hoje';
+
+    const nv = S.novena.atual || {};
+    keep('novNome', nv.nome);
+    const nd9 = nv.dias || [];
+    $('nov').innerHTML = Array.from({ length: 9 }, (_, i) => `<button type="button" class="${nd9[i] ? 'on' : ''}" data-nov="${i}">${i + 1}</button>`).join('');
+    const feitos = nd9.filter(Boolean).length;
+    $('novTxt').textContent = feitos === 9 ? 'Novena concluída! Nossa Senhora interceda por esta graça.' : `${feitos} de 9 dias rezados`;
+
+    const it = Object.entries(S.intencoes).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+    const iLi = ([id, x]) => `<li><span>${esc(x.tit)}${x.graca ? '<br><span class="muted">graça alcançada em ' + esc(fmt(x.graca, { day: 'numeric', month: 'short' })) + '</span>' : ''}</span>${x.graca ? '' : `<button type="button" class="x" data-graca="${esc(id)}" style="color:var(--salvia);font-weight:700">Graça! ✨</button>`}<button type="button" class="x" data-del="intencoes" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`;
+    const ab = it.filter(([, x]) => !x.graca), gr = it.filter(([, x]) => x.graca);
+    $('intLista').innerHTML = ab.length ? ab.map(iLi).join('') : '<li><span class="muted">Escreva aqui as intenções da sua família.</span></li>';
+    $('graLista').innerHTML = gr.length ? gr.map(iLi).join('') : '<li><span class="muted">As graças alcançadas ficarão registradas aqui.</span></li>';
+
+    /* METAS */
+    const mt = Object.entries(S.metas).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+    $('metaLista').innerHTML = mt.length
+      ? mt.map(([id, m]) => {
+          const et = m.etapas || [];
+          const pc = et.length ? Math.round(et.filter(e => e.ok).length / et.length * 100) : 0;
+          const cor = AREAS[m.area] || '#224375';
+          return `
+            <div class="card meta">
+              <div class="row">
+                <span class="pill" style="background:${cor}">${esc(m.area)}</span>
+                <span style="flex:1"></span>
+                <b>${pc}%</b>
+                <button type="button" class="x" data-del="metas" data-id="${esc(id)}" aria-label="Apagar">✕</button>
+              </div>
+              <h3>${esc(m.tit)}</h3>
+              <div class="bar"><i style="width:${pc}%"></i></div>
+              <div style="margin-top:10px">
+                ${et.map((e, i) => `<div class="etp"><input type="checkbox" class="chk" data-et="${esc(id)}" data-i="${i}" ${e.ok ? 'checked' : ''}><span style="${e.ok ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(e.t)}</span><button type="button" class="x" data-etdel="${esc(id)}" data-i="${i}">✕</button></div>`).join('')}
+              </div>
+              <form class="row" data-etadd="${esc(id)}" style="margin-top:10px">
+                <input placeholder="Nova etapa" required>
+                <button type="submit" class="btn-manto">+</button>
+              </form>
+              ${pc === 100 ? '<p style="margin:10px 0 0;font-weight:800;color:var(--ouro)">Meta alcançada! Glória a Deus! 🦋</p>' : ''}
+            </div>`;
+        }).join('')
+      : '<p class="muted">Adicione sua primeira meta de 2027 acima.</p>';
+
+    /* BEM-ESTAR */
+    const b = dia(bDia);
+    $('cups').innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" data-cup="${i + 1}" class="${i < (b.agua || 0) ? 'on' : ''}" aria-label="Copo ${i + 1}">💧</button>`).join('');
+    $('moods').innerHTML = MOODS.map(m => `<button type="button" data-mood="${m}" class="${b.humor === m ? 'on' : ''}">${m}</button>`).join('');
+    keep('bSono', b.sono); keep('bGrat', b.grat);
+
+    let wv = '';
+    for (let i = 6; i >= 0; i--) {
+      const d = addD(bDia, -i), a = dia(d).agua || 0;
+      wv += `<div><b style="color:var(--ink)">${a}</b><i style="height:${a / 8 * 80}%"></i>${DIAS[parse(d).getDay()].slice(0, 3)}</div>`;
+    }
+    $('week').innerHTML = wv;
+
+    const hi = new Date(hAno, hMes, 1);
+    $('hNome').textContent = 'Hábitos · ' + hi.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const hn = new Date(hAno, hMes + 1, 0).getDate();
+    $('hGrid').innerHTML = hb.length
+      ? '<tr><th></th>' + Array.from({ length: hn }, (_, i) => `<th style="text-align:center">${i + 1}</th>`).join('') + '</tr>'
+        + hb.map(([id, x]) => '<tr><th>' + esc(x.nome) + '</th>' + Array.from({ length: hn }, (_, i) => {
+            const d = hAno + '-' + pad(hMes + 1) + '-' + pad(i + 1), on = (dia(d).hab || {})[id];
+            return `<td><button type="button" data-hb="${esc(id)}" data-d="${d}" style="background:${on ? x.cor : 'var(--bg)'}" aria-label="${esc(x.nome)} dia ${i + 1}"></button></td>`;
+          }).join('') + '</tr>').join('')
+      : '<tr><td class="muted">Crie seu primeiro hábito abaixo.</td></tr>';
+
+    $('habLista').innerHTML = hb.map(([id, x]) => {
+      let s = 0, d = hoje;
+      if (!(dia(d).hab || {})[id]) d = addD(d, -1);
+      while ((dia(d).hab || {})[id]) { s++; d = addD(d, -1); }
+      return `<li><span class="tag" style="background:${x.cor}"></span><span>${esc(x.nome)}</span><span class="muted">${s ? s + ' dia' + (s > 1 ? 's' : '') + ' seguidos' : ''}</span><button type="button" class="x" data-del="habitos" data-id="${esc(id)}">✕</button></li>`;
+    }).join('');
+
+    /* JARDIM */
+    const ganhos = Object.keys(S.dias).filter(d => pontos(d) >= 4).sort();
+    $('jCount').textContent = ganhos.length;
+    $('jGrid').innerHTML = ganhos.length
+      ? ganhos.map(d => `<div><img src="assets/borboleta.webp" alt="Borboleta" class="j-bf" style="filter:hue-rotate(${BF_HUES[parse(d).getDate() % BF_HUES.length]}deg)">${esc(fmt(d, { day: 'numeric', month: 'short' }))}</div>`).join('')
+      : '<p class="muted" style="grid-column:1/-1">Seu jardim está esperando a primeira borboleta ganhar asas.</p>';
+
+    /* CONTA */
+    $('contaEmail').textContent = userEmail || '—';
+    bioUI();
+    $('contaInfo').textContent = 'Tudo o que você anota é criptografado no seu aparelho com a sua senha antes de ir para a nuvem. Só você consegue ler, no celular ou no computador.';
+  }
+
+  /* EVENTOS */
+
+  /* ---------- Eventos ---------- */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.del) del(d.del, d.id);
+    else if (d.dia) { sel = d.dia; render(); }
+    else if (d.hb) { const x = dia(d.d).hab || {}; setDia(d.d, { hab: { ...x, [d.hb]: !x[d.hb] } }); }
+    else if (d.cup) { const n = +d.cup; setDia(bDia, { agua: dia(bDia).agua === n ? n - 1 : n }); }
+    else if (d.mood) setDia(bDia, { humor: dia(bDia).humor === d.mood ? '' : d.mood });
+    else if (d.nov) { const v = S.novena.atual || {}, a = (v.dias || []).slice(); a[+d.nov] = !a[+d.nov]; put('novena', 'atual', { ...v, dias: a }); }
+    else if (d.graca) { const x = S.intencoes[d.graca]; if (x) put('intencoes', d.graca, { ...x, graca: hoje }); }
+    else if (d.wtdel) { const w = S.semanas[wk] || {}, a = (w.tarefas || []).slice(); a.splice(+d.wtdel, 1); put('semanas', wk, { ...w, tarefas: a }); }
+    else if (d.etdel) { const m = S.metas[d.etdel], a = (m.etapas || []).slice(); a.splice(+d.i, 1); put('metas', d.etdel, { ...m, etapas: a }); }
+    else if (t.id === 'feTerco') setDia(hoje, { terco: !dia(hoje).terco });
+    else if (t.id === 'mPrev') { if (--mes < 0) { mes = 11; ano--; } render(); }
+    else if (t.id === 'mNext') { if (++mes > 11) { mes = 0; ano++; } render(); }
+    else if (t.id === 'hPrev') { if (--hMes < 0) { hMes = 11; hAno--; } render(); }
+    else if (t.id === 'hNext') { if (++hMes > 11) { hMes = 0; hAno++; } render(); }
+    else if (t.id === 'wPrev') { wk = addD(wk, -7); render(); }
+    else if (t.id === 'wNext') { wk = addD(wk, 7); render(); }
+    else if (t.id === 'limpar') Object.entries(S.compras).forEach(([id, x]) => x.ok && del('compras', id));
+  });
+
+  const setW = p => put('semanas', wk, { ...(S.semanas[wk] || {}), ...p });
+  const prioDe = () => (dia(hoje).prio || [{}, {}, {}]).map(x => ({ ...x }));
+
+  /* Salva enquanto digita, sem tirar o foco */
+  document.addEventListener('input', e => {
+    const t = e.target, id = t.id, d = t.dataset;
+    if (id === 'hjRef') editar('dias', hoje, { ...dia(hoje), ref: t.value });
+    else if (id === 'bGrat') editar('dias', bDia, { ...dia(bDia), grat: t.value });
+    else if (id === 'novNome') editar('novena', 'atual', { ...(S.novena.atual || {}), nome: t.value });
+    else if (WEEK_FIELDS[id]) editar('semanas', wk, { ...(S.semanas[wk] || {}), [WEEK_FIELDS[id]]: t.value });
+    else if (d.card !== undefined) editar('cardapio', d.card, { txt: t.value });
+    else if (d.ptx !== undefined) { const a = prioDe(); a[+d.ptx].t = t.value; editar('dias', hoje, { ...dia(hoje), prio: a }); }
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target, d = t.dataset, id = t.id;
+    if (d.pok !== undefined) { const a = prioDe(); a[+d.pok].ok = t.checked; setDia(hoje, { prio: a }); }
+    else if (d.comp) { const x = S.compras[d.comp]; if (x) put('compras', d.comp, { ...x, ok: t.checked }); }
+    else if (d.son) { const x = S.sonhos[d.son]; if (x) put('sonhos', d.son, { ...x, ok: t.checked }); }
+    else if (d.wt !== undefined) { const w = S.semanas[wk] || {}, a = (w.tarefas || []).map(x => ({ ...x })); a[+d.wt].ok = t.checked; setW({ tarefas: a }); }
+    else if (d.et) { const m = S.metas[d.et], a = (m.etapas || []).map(x => ({ ...x })); a[+d.i].ok = t.checked; put('metas', d.et, { ...m, etapas: a }); }
+    else if (id === 'bDia') { bDia = t.value || hoje; render(); }
+    else if (id === 'bSono') setDia(bDia, { sono: t.value === '' ? null : +t.value });
+  });
+
+  const form = (id, fn) => $(id).addEventListener('submit', e => { e.preventDefault(); fn(); e.target.reset(); if (id === 'fFam') $('fmRep').checked = true; });
+  form('fEv', () => put('eventos', uid(), { data: sel, hora: $('evHora').value, tit: $('evTit').value.trim(), cat: $('evCat').value }));
+  form('fMeta', () => put('metas', uid(), { tit: $('mtTit').value.trim(), area: $('mtArea').value, etapas: [], t: Date.now() }));
+  form('fComp', () => put('compras', uid(), { tit: $('cpTit').value.trim(), ok: false, t: Date.now() }));
+  form('fFam', () => put('familia', uid(), { tit: $('fmTit').value.trim(), data: $('fmData').value, rep: $('fmRep').checked }));
+  form('fSon', () => put('sonhos', uid(), { tit: $('soTit').value.trim(), ok: false, t: Date.now() }));
+  form('fInt', () => put('intencoes', uid(), { tit: $('inTit').value.trim(), t: Date.now() }));
+  form('fHab', () => put('habitos', uid(), { nome: $('hbTit').value.trim(), cor: BFC[Object.keys(S.habitos).length % BFC.length], t: Date.now() }));
+  form('fWt', () => { const w = S.semanas[wk] || {}; setW({ tarefas: [...(w.tarefas || []), { tit: $('wtTit').value.trim(), ok: false }] }); });
+  document.addEventListener('submit', e => {
+    const f = e.target, id = f.dataset.etadd;
+    if (!id) return;
+    e.preventDefault();
+    const m = S.metas[id], v = f.querySelector('input').value.trim();
+    if (m && v) put('metas', id, { ...m, etapas: [...(m.etapas || []), { t: v, ok: false }] });
+  });
+
+  /* ---------- Acesso: e-mail, senha e chave ---------- */
+  const updateAuthUI = () => {
+    $('authTitle').textContent = modoCadastro ? 'Criar o Planner da Mari' : 'Planner 2027 da Mari';
+    $('authSub').textContent = modoCadastro ? 'Escolha seu e-mail e uma senha só sua. Ela protege e criptografa tudo.' : 'Digite sua senha para abrir suas anotações.';
+    $('authBtn').textContent = modoCadastro ? 'Criar e entrar' : 'Entrar no Planner';
+    $('authSwitch').textContent = modoCadastro ? 'Já tenho conta · Entrar' : 'Primeiro acesso? Criar minha conta';
+    $('authPass').autocomplete = modoCadastro ? 'new-password' : 'current-password';
+    $('authPass').minLength = modoCadastro ? 6 : 1;
+    $('authErro').textContent = '';
+    if ($('bioEntrar')) { const b = bioLer(); $('bioEntrar').hidden = !b || modoCadastro; }
+  };
+  $('authSwitch').addEventListener('click', () => { modoCadastro = !modoCadastro; updateAuthUI(); });
+  const erro = (m, ok) => { $('authErro').style.color = ok ? '#A8E6CF' : '#FFB4C0'; $('authErro').textContent = m; };
+  const traduz = m => /Invalid login/i.test(m) ? 'E-mail ou senha incorretos.' : /já tem dona|Database error saving new user/i.test(m) ? 'Este planner já tem uma dona. Use “Já tenho conta · Entrar”.' : /Password should/i.test(m) ? 'A senha precisa ter pelo menos 6 caracteres.' : /rate limit/i.test(m) ? 'Muitas tentativas. Espere um pouco e tente de novo.' : m;
+
+  async function abrirCofre(senha) {
+    const { data: k, error } = await supa.from('planner_keys').select('salt,iv,wrapped').maybeSingle();
+    if (error) throw error;
+    if (k) {
+      DEK = await desembrulhar(senha, k);
+      await carregarTudo();
+    } else {
+      const chave = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+      const w = await embrulhar(senha, await crypto.subtle.exportKey('raw', chave));
+      const { error: e2 } = await supa.from('planner_keys').insert(w);
+      if (e2) throw e2;
+      DEK = chave;
+      limpar();
+      const { data: seed } = await supa.from('planner_seed').select('id,tit,data,rep');
+      (seed || []).forEach(o => { S.familia[o.id] = { tit: o.tit, data: o.data, rep: o.rep }; agendar('familia', o.id, 0); });
+      if (seed?.length) setTimeout(() => supa.from('planner_seed').delete().neq('id', ''), 4000);
+    }
+  }
+
+  $('fAuth').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('authEmail').value.trim().toLowerCase(), senha = $('authPass').value;
+    $('authBtn').disabled = true; erro('Abrindo com segurança…', true);
+    try {
+      if (modoCadastro) {
+        const r = await fetch(SUPABASE_URL + '/functions/v1/criar-conta', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ email, password: senha }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.erro || 'Não foi possível criar a conta.');
+      }
+      const r = await supa.auth.signInWithPassword({ email, password: senha });
+      if (r.error) throw r.error;
+      userEmail = email;
+      await abrirCofre(senha);
+      $('authPass').value = '';
+      autenticado = true;
+      document.body.classList.remove('bloqueado');
+      modoCadastro = false; updateAuthUI();
+      status('Tudo salvo e protegido · celular e computador sincronizados.');
+      render();
+    } catch (err) {
+      erro(err?.name === 'OperationError' ? 'Senha incorreta.' : traduz(err?.message || 'Não foi possível entrar.'));
+    } finally { $('authBtn').disabled = false; }
+  });
+
+  $('fSenha').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('snMsg'), nova = $('snNova').value;
+    const falha = t => { msg.style.color = 'var(--familia)'; msg.textContent = t; };
+    if (nova !== $('snConf').value) return falha('As senhas digitadas não conferem.');
+    if (nova.length < 6) return falha('A senha precisa ter pelo menos 6 caracteres.');
+    try {
+      const w = await embrulhar(nova, await crypto.subtle.exportKey('raw', DEK));
+      const { data: antiga } = await supa.from('planner_keys').select('salt,iv,wrapped').maybeSingle();
+      const u = await supa.from('planner_keys').update({ ...w, updated_at: new Date().toISOString() }).not('user_id', 'is', null);
+      if (u.error) throw u.error;
+      const { error } = await supa.auth.updateUser({ password: nova });
+      if (error) { if (antiga) await supa.from('planner_keys').update(antiga).not('user_id', 'is', null); throw error; }
+      e.target.reset();
+      msg.style.color = 'var(--salvia)'; msg.textContent = 'Senha atualizada! Use a nova senha da próxima vez.';
+    } catch (err) { falha(traduz(err?.message || 'Não foi possível trocar a senha.')); }
+  });
+
+  $('btnSair').addEventListener('click', async () => {
+    await supa?.auth.signOut();
+    DEK = null; autenticado = false; limpar(); render();
+    modoCadastro = false; updateAuthUI();
+    document.body.classList.add('bloqueado');
+  });
+
+  /* Ao voltar para o planner, puxa o que foi anotado no outro aparelho */
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || !DEK || pendentes) return;
+    if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    try { await carregarTudo(); render(); } catch (e) {}
+  });
+
+  /* ---------- Digital (passkey com PRF): a chave fica protegida pela biometria do aparelho ---------- */
+  const BIO_KEY = 'planner-mari-bio';
+  const bioLer = () => { try { return JSON.parse(localStorage.getItem(BIO_KEY) || 'null'); } catch (e) { return null; } };
+  const bioSalvar = v => { try { v ? localStorage.setItem(BIO_KEY, JSON.stringify(v)) : localStorage.removeItem(BIO_KEY); } catch (e) {} };
+  async function bioSegredo(credId, prfSalt) {
+    const a = await navigator.credentials.get({ publicKey: {
+      challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(credId) }], userVerification: 'required', timeout: 60000,
+      extensions: { prf: { eval: { first: unb64(prfSalt) } } } } });
+    const out = a.getClientExtensionResults()?.prf?.results?.first;
+    if (!out) throw new Error('sem-prf');
+    return crypto.subtle.importKey('raw', out, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  function bioUI() {
+    const b = bioLer(), suporta = !!window.PublicKeyCredential;
+    $('bioEntrar').hidden = !b || modoCadastro;
+    $('bioAtivar').hidden = !!b || !suporta;
+    $('bioDesativar').hidden = !b;
+    $('bioInfo').textContent = !suporta ? 'Este navegador não oferece desbloqueio por digital.' : b ? 'A digital está ativa neste aparelho. A senha continua valendo em qualquer outro.' : 'Depois de ativar, você abre o planner com a digital ou o desbloqueio do celular, sem digitar a senha.';
+  }
+  $('bioAtivar').addEventListener('click', async () => {
+    const msg = $('bioMsg'); msg.style.color = 'var(--soft)'; msg.textContent = 'Confirme com a sua digital…';
+    try {
+      const cred = await navigator.credentials.create({ publicKey: {
+        challenge: rnd(32), rp: { name: 'Planner da Mari' },
+        user: { id: rnd(16), name: userEmail || 'mari', displayName: 'Mari' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+        timeout: 60000, extensions: { prf: {} } } });
+      if (!cred.getClientExtensionResults()?.prf?.enabled) throw new Error('sem-prf');
+      const credId = b64(cred.rawId), prfSalt = b64(rnd(32));
+      const k = await bioSegredo(credId, prfSalt);
+      const iv = rnd(12), raw = await crypto.subtle.exportKey('raw', DEK);
+      bioSalvar({ credId, prfSalt, iv: b64(iv), wrapped: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw)), email: userEmail });
+      msg.style.color = 'var(--salvia)'; msg.textContent = 'Pronto! Da próxima vez é só usar a digital.';
+    } catch (e) {
+      msg.style.color = 'var(--familia)';
+      msg.textContent = e.message === 'sem-prf' ? 'Este celular ou navegador ainda não permite guardar a chave na digital. Atualize o Chrome (Android) ou o iOS e tente de novo.' : e.name === 'NotAllowedError' ? 'Ativação cancelada.' : 'Não foi possível ativar a digital agora.';
+    }
+    bioUI();
+  });
+  $('bioDesativar').addEventListener('click', () => { bioSalvar(null); $('bioMsg').textContent = 'Digital desativada neste aparelho.'; bioUI(); });
+  $('bioEntrar').addEventListener('click', async () => {
+    const b = bioLer(); if (!b) return;
+    erro('Confirme com a sua digital…', true);
+    try {
+      const { data } = await supa.auth.getSession();
+      if (!data?.session) throw new Error('sessao');
+      const k = await bioSegredo(b.credId, b.prfSalt);
+      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, k, unb64(b.wrapped));
+      DEK = await crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
+      userEmail = data.session.user.email;
+      await carregarTudo();
+      autenticado = true; document.body.classList.remove('bloqueado'); erro('');
+      status('Tudo salvo e protegido · celular e computador sincronizados.'); render();
+    } catch (e) {
+      erro(e.message === 'sessao' ? 'Faz tempo que você não entra: digite a senha desta vez.' : e.name === 'NotAllowedError' ? 'Desbloqueio cancelado. Toque de novo ou use a senha.' : 'Não deu certo com a digital. Use a senha.');
+    }
+  });
+
+  /* ---------- Início ---------- */
+  supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  supa.auth.getSession().then(({ data }) => {
+    const u = data?.session?.user;
+    if (u) { userEmail = u.email; $('authEmail').value = u.email; } else { modoCadastro = true; }
+    updateAuthUI(); bioUI();
+  });
+  route();
+  status('Protegido com senha e criptografia.');
+}
+</script>
+</body>
+</html>
