@@ -1600,6 +1600,7 @@ main section[hidden] { display: none; }
     /* CONTA */
     $('contaEmail').textContent = userEmail || '—';
     bioUI();
+    enviarWidget();
     $('contaInfo').textContent = 'Tudo o que você anota é criptografado no seu aparelho com a sua senha antes de ir para a nuvem. Só você consegue ler, no celular ou no computador.';
   }
 
@@ -1724,7 +1725,7 @@ main section[hidden] { display: none; }
       document.body.classList.remove('bloqueado');
       modoCadastro = false; updateAuthUI();
       status('Tudo salvo e protegido · celular e computador sincronizados.');
-      render();
+      aplicarPendentes(); render();
     } catch (err) {
       erro(err?.name === 'OperationError' ? 'Senha incorreta.' : traduz(err?.message || 'Não foi possível entrar.'));
     } finally { $('authBtn').disabled = false; }
@@ -1750,7 +1751,7 @@ main section[hidden] { display: none; }
 
   $('btnSair').addEventListener('click', async () => {
     await supa?.auth.signOut();
-    DEK = null; autenticado = false; limpar(); render();
+    DEK = null; autenticado = false; limpar(); render(); try { APP?.limparWidget(); } catch (e) {}
     modoCadastro = false; updateAuthUI();
     document.body.classList.add('bloqueado');
   });
@@ -1761,6 +1762,31 @@ main section[hidden] { display: none; }
     if (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     try { await carregarTudo(); render(); } catch (e) {}
   });
+
+  /* ---------- Ponte com o app Android (widget e digital nativa) ---------- */
+  const APP = window.MariApp || null;
+  const bioNativo = () => new Promise(res => { window.__mariBio = (ok, dado) => res({ ok, dado }); });
+  let widgetTimer = null;
+  function enviarWidget() {
+    if (!APP || !autenticado) return;
+    clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(() => {
+      const dh = dia(hoje);
+      const ev = [...famDe(hoje).map(([, f]) => '♥ ' + f.tit), ...evDe(hoje).map(([, e]) => (e.hora ? e.hora + ' ' : '') + e.tit)];
+      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0 })); } catch (e) {}
+    }, 400);
+  }
+  function aplicarPendentes() {
+    if (!APP || !DEK) return;
+    let f = [];
+    try { f = JSON.parse(APP.pendentes() || '[]'); } catch (e) {}
+    f.forEach(a => { if (a.t === 'agua' && a.d) setDia(a.d, { agua: Math.min(8, Math.max(dia(a.d).agua || 0, a.v || 0)) }); });
+  }
+  window.__mariVoltou = async () => {
+    if (!DEK) return;
+    try { if (!pendentes) { await carregarTudo(); } } catch (e) {}
+    aplicarPendentes(); render();
+  };
 
   /* ---------- Digital (passkey com PRF): a chave fica protegida pela biometria do aparelho ---------- */
   const BIO_KEY = 'planner-mari-bio';
@@ -1775,7 +1801,7 @@ main section[hidden] { display: none; }
     return crypto.subtle.importKey('raw', out, 'AES-GCM', false, ['encrypt', 'decrypt']);
   }
   function bioUI() {
-    const b = bioLer(), suporta = !!window.PublicKeyCredential;
+    const b = APP ? (APP.bioAtivo() || null) : bioLer(), suporta = APP ? APP.bioDisponivel() : !!window.PublicKeyCredential;
     $('bioEntrar').hidden = !b || modoCadastro;
     $('bioAtivar').hidden = !!b || !suporta;
     $('bioDesativar').hidden = !b;
@@ -1783,6 +1809,14 @@ main section[hidden] { display: none; }
   }
   $('bioAtivar').addEventListener('click', async () => {
     const msg = $('bioMsg'); msg.style.color = 'var(--soft)'; msg.textContent = 'Confirme com a sua digital…';
+    if (APP) {
+      const espera = bioNativo();
+      APP.bioSalvar(b64(await crypto.subtle.exportKey('raw', DEK)));
+      const r = await espera;
+      msg.style.color = r.ok ? 'var(--salvia)' : 'var(--familia)';
+      msg.textContent = r.ok ? 'Pronto! Da próxima vez é só usar a digital.' : 'Ativação cancelada.';
+      return bioUI();
+    }
     try {
       const cred = await navigator.credentials.create({ publicKey: {
         challenge: rnd(32), rp: { name: 'Planner da Mari' },
@@ -1802,20 +1836,27 @@ main section[hidden] { display: none; }
     }
     bioUI();
   });
-  $('bioDesativar').addEventListener('click', () => { bioSalvar(null); $('bioMsg').textContent = 'Digital desativada neste aparelho.'; bioUI(); });
+  $('bioDesativar').addEventListener('click', () => { if (APP) APP.bioRemover(); bioSalvar(null); $('bioMsg').textContent = 'Digital desativada neste aparelho.'; bioUI(); });
   $('bioEntrar').addEventListener('click', async () => {
-    const b = bioLer(); if (!b) return;
+    const b = APP ? APP.bioAtivo() : bioLer(); if (!b) return;
     erro('Confirme com a sua digital…', true);
     try {
       const { data } = await supa.auth.getSession();
       if (!data?.session) throw new Error('sessao');
-      const k = await bioSegredo(b.credId, b.prfSalt);
-      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, k, unb64(b.wrapped));
+      let raw;
+      if (APP) {
+        const espera = bioNativo(); APP.bioAbrir(); const r = await espera;
+        if (!r.ok) { const e = new Error(r.dado); e.name = r.dado === 'cancelado' ? 'NotAllowedError' : 'Error'; if (r.dado === 'invalida') bioUI(); throw e; }
+        raw = unb64(r.dado);
+      } else {
+        const k = await bioSegredo(b.credId, b.prfSalt);
+        raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, k, unb64(b.wrapped));
+      }
       DEK = await crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
       userEmail = data.session.user.email;
       await carregarTudo();
       autenticado = true; document.body.classList.remove('bloqueado'); erro('');
-      status('Tudo salvo e protegido · celular e computador sincronizados.'); render();
+      status('Tudo salvo e protegido · celular e computador sincronizados.'); aplicarPendentes(); render();
     } catch (e) {
       erro(e.message === 'sessao' ? 'Faz tempo que você não entra: digite a senha desta vez.' : e.name === 'NotAllowedError' ? 'Desbloqueio cancelado. Toque de novo ou use a senha.' : 'Não deu certo com a digital. Use a senha.');
     }
