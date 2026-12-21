@@ -786,6 +786,37 @@ main section[hidden] { display: none; }
   object-fit: contain;
 }
 
+/* ================= NOVOS CARTÕES ================= */
+.ano-bar { margin-top: 14px; }
+.ano-bar small { display: block; color: #DCE4F2; font-size: 12px; margin-bottom: 5px; }
+.ano-bar .bar { background: rgba(255,255,255,.15); border-color: rgba(229,193,88,.35); }
+.dica { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--ouro-pale); border: 1px solid rgba(198,155,46,.35); font-size: 13px; line-height: 1.5; }
+.dica b { display: block; font-size: 11px; letter-spacing: .04em; color: #8C6812; margin-bottom: 2px; }
+:root[data-theme="dark"] .dica b { color: var(--ouro-bright); }
+.horas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.horas label { font-size: 12.5px; color: var(--soft); font-weight: 600; display: grid; gap: 4px; }
+.seq { padding: 12px 0; border-top: 1px dashed var(--line); }
+.seq:first-of-type { border-top: 0; }
+.seq-top { display: flex; align-items: center; gap: 12px; }
+.seq-num { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 700; line-height: 1; color: var(--manto); }
+:root[data-theme="dark"] .seq-num { color: var(--ouro-bright); }
+.marcos { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.marcos span { font-size: 11.5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--soft); }
+.marcos span.ok { background: var(--manto); color: #fff; border-color: var(--ouro); }
+.pagbtn { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.pagbtn button { min-height: 38px; padding: 0 14px; }
+.barras { display: flex; gap: 6px; align-items: flex-end; height: 90px; margin-top: 12px; position: relative; }
+.barras div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; font-size: 11px; color: var(--soft); }
+.barras i { width: 100%; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--ouro), var(--manto)); min-height: 3px; }
+.barras i.fut { background: var(--line); }
+.barras .linha { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--familia); pointer-events: none; }
+.money { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 700; line-height: 1.05; }
+.temas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.temas button { width: 52px; height: 52px; border-radius: 50%; padding: 0; border: 3px solid transparent; }
+.temas button.on { border-color: var(--ouro); }
+.cardsel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.cardsel label { display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 14px; }
+
 /* ================= NOTAS ================= */
 .cads { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .cads button { flex: none; border: 1.5px solid var(--c); background: transparent; min-height: 40px; }
@@ -858,7 +889,9 @@ main section[hidden] { display: none; }
       <a href="#metas">Metas</a>
       <a href="#bemestar">Bem-estar</a>
       <a href="#jardim">Jardim</a>
+      <a href="#dinheiro">Dinheiro</a>
       <a href="#notas">Notas</a>
+      <a href="#jeito">Do seu jeito</a>
       <a href="#conta">Conta</a>
     </nav>
   </div>
@@ -896,6 +929,8 @@ main section[hidden] { display: none; }
     <a href="#bemestar">🌿 Bem-estar</a>
     <a href="#jardim">🦋 Jardim</a>
     <a href="#notas">📝 Notas</a>
+    <a href="#dinheiro">💰 Dinheiro</a>
+    <a href="#jeito">🎨 Do seu jeito</a>
     <a href="#conta">🔐 Conta & Sincronização</a>
   </div>
 </div>
@@ -910,9 +945,10 @@ main section[hidden] { display: none; }
         <span class="badge-gold" id="hjData"></span>
         <div class="big" id="hjOla"></div>
         <p class="quote" id="hjFrase"></p>
+        <div class="ano-bar" data-card="ano"><small id="hjAno"></small><div class="bar"><i id="hjAnoBar"></i></div></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-card="prio">
         <div class="card-header-icon">
           <h2>3 prioridades de hoje</h2>
           <span class="pill-tag pill-ouro">Essencial</span>
@@ -921,7 +957,7 @@ main section[hidden] { display: none; }
         <div id="hjPrio"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-card="bf">
         <div class="ganho">
           <img id="hjBfImg" src="assets/borboleta.webp" alt="Borboleta do dia" class="bf-img locked">
           <div style="flex:1">
@@ -935,7 +971,9 @@ main section[hidden] { display: none; }
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-card="dica"><div class="card-header-icon"><h2>Dica do dia</h2><span class="pill-tag pill-ouro">Para você</span></div><p id="hjDica" style="margin:8px 0 0;line-height:1.55"></p></div>
+
+      <div class="card" data-card="datas">
         <div class="card-header-icon">
           <h2>Datas da Família & Fé</h2>
           <span class="pill-tag pill-fam">♥ Próximas</span>
@@ -943,7 +981,7 @@ main section[hidden] { display: none; }
         <div id="hjCd" style="margin-top:8px"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-card="hab">
         <div class="card-header-icon">
           <h2>Hábitos de hoje</h2>
           <span class="pill-tag pill-salvia">Rotina</span>
@@ -951,12 +989,20 @@ main section[hidden] { display: none; }
         <div class="chips" id="hjHab"></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-card="comp">
         <h2>Compromissos de hoje</h2>
         <ul class="l" id="hjEv"></ul>
       </div>
 
-      <div class="card" style="grid-column:1/-1">
+      <div class="card" data-card="sono"><div class="card-header-icon"><h2>Sono</h2><span class="pill-tag pill-salvia" id="hjSonoMeta"></span></div><div id="hjSono" data-sonodia=""></div></div>
+
+      <div class="card" data-card="leit"><div class="card-header-icon"><h2>Leitura</h2><span class="pill-tag pill-ouro" id="hjLeitMeta"></span></div><div id="hjLeit"></div></div>
+
+      <div class="card" data-card="seq"><div class="card-header-icon"><h2>Dias seguidos</h2><span class="pill-tag pill-fam">Sequências</span></div><div id="hjSeq"></div></div>
+
+      <div class="card" data-card="din"><div class="card-header-icon"><h2>Dinheiro</h2><a href="#dinheiro" class="pill-tag pill-ouro" style="text-decoration:none">Ver tudo</a></div><div id="hjDin"></div></div>
+
+      <div class="card" style="grid-column:1/-1" data-card="ref">
         <h2>Fechando o dia</h2>
         <p class="muted" style="margin:4px 0 10px">O que deu certo hoje? Pelo que você agradece a Deus?</p>
         <textarea id="hjRef" rows="3" placeholder="Escreva aqui sua reflexão de hoje..."></textarea>
@@ -1154,14 +1200,19 @@ main section[hidden] { display: none; }
       <div class="card">
         <h3>Como me sinto hoje</h3>
         <div class="moods" id="moods"></div>
-        <label class="muted" for="bSono" style="display:block;margin-top:14px">Horas de sono</label>
-        <input id="bSono" type="number" min="0" max="14" step="0.5" style="max-width:120px;margin-top:4px">
+
       </div>
 
       <div class="card">
         <h3>Hoje sou grata por…</h3>
         <textarea id="bGrat" rows="4" style="margin-top:8px" placeholder="Três bênçãos ou momentos bons de hoje"></textarea>
       </div>
+
+      <div class="card"><h3>Sono desta data</h3><div id="beSono"></div></div>
+
+      <div class="card"><h3>Minhas sequências</h3><p class="muted" style="margin:2px 0 0">Coisas que você quer manter dia após dia: sem refrigerante, sem doce, oração diária…</p>
+        <form id="fSeq" class="row" style="margin-top:10px"><input id="sqNome" placeholder="Ex.: Sem refrigerante" aria-label="Sequência" required><input id="sqDesde" type="date" aria-label="Desde" style="flex:0 1 160px"><button type="submit" class="btn-manto">+</button></form>
+        <div id="beSeq" style="margin-top:6px"></div></div>
 
       <div class="card">
         <h3>Água nos últimos 7 dias</h3>
@@ -1196,6 +1247,60 @@ main section[hidden] { display: none; }
       </div>
       <p class="muted" style="margin:10px 0 0">Um dia completo soma 4 pontos: cada prioridade concluída, cada hábito marcado, 6 copos de água, a gratidão escrita e o terço rezado valem 1 ponto.</p>
       <div class="jgrid" id="jGrid"></div>
+    </div>
+  </section>
+
+  <!-- ABA: DINHEIRO -->
+  <section id="s-dinheiro" hidden>
+    <div class="g2">
+      <div class="card">
+        <div class="card-header-icon"><h2 id="dnTit">Guardar em 2027</h2><span class="pill-tag pill-ouro" id="dnPct"></span></div>
+        <label class="muted" style="display:grid;gap:4px;margin-top:10px">Minha meta de economia no ano (R$)<input id="dnMeta" type="number" inputmode="decimal" min="0" step="100" placeholder="Ex.: 30000"></label>
+        <div class="money" id="dnTotal" style="margin-top:14px"></div>
+        <p class="muted" style="margin:2px 0 8px" id="dnSub"></p>
+        <div class="bar"><i id="dnBar"></i></div>
+        <div class="dica" id="dnDica"></div>
+      </div>
+      <div class="card">
+        <h2>Quanto guardei</h2>
+        <div class="row" style="margin-top:10px"><select id="dnMes" aria-label="Mês"></select><input id="dnVal" type="number" inputmode="decimal" min="0" step="10" placeholder="R$ guardado no mês" aria-label="Valor guardado"></div>
+        <div class="pagbtn"><button type="button" data-dn="100">+ R$ 100</button><button type="button" data-dn="500">+ R$ 500</button><button type="button" data-dn="1000">+ R$ 1.000</button></div>
+        <h3 style="margin-top:16px">Mês a mês</h3><div class="barras" id="dnBarras"></div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-header-icon"><h2>Faturamento da corretora</h2><span class="pill-tag pill-fam" id="ftPct"></span></div>
+        <div class="row" style="margin-top:10px">
+          <label class="muted" style="display:grid;gap:4px;flex:1 1 200px">Meta de faturamento por mês (R$)<input id="ftMeta" type="number" inputmode="decimal" min="0" step="100" placeholder="Ex.: 25000"></label>
+          <label class="muted" style="display:grid;gap:4px;flex:1 1 200px"><span id="ftMesTxt">Faturado no mês (R$)</span><input id="ftVal" type="number" inputmode="decimal" min="0" step="10"></label>
+        </div>
+        <div class="money" id="ftTotal" style="margin-top:14px"></div>
+        <p class="muted" style="margin:2px 0 8px" id="ftSub"></p>
+        <div class="bar"><i id="ftBar"></i></div>
+        <h3 style="margin-top:16px">Mês a mês</h3><div class="barras" id="ftBarras"></div>
+        <div class="dica" id="ftDica"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: DO SEU JEITO -->
+  <section id="s-jeito" hidden>
+    <div class="g2">
+      <div class="card">
+        <h2>Do seu jeito</h2>
+        <label class="muted" style="display:grid;gap:4px;margin-top:12px">Como o planner te chama<input id="pfNome" placeholder="Mari"></label>
+        <h3 style="margin-top:16px">Cor do planner</h3>
+        <div class="temas" id="pfTemas"></div>
+        <h3 style="margin-top:16px">Minhas metas diárias</h3>
+        <div class="horas">
+          <label>Horas de sono por noite<input id="pfSono" type="number" min="4" max="12" step="0.5"></label>
+          <label>Páginas por dia<input id="pfPag" type="number" min="1" max="300" step="1"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Cartões da tela Hoje</h2>
+        <p class="muted" style="margin:4px 0 0">Escolha o que aparece quando você abre o planner.</p>
+        <div class="cardsel" id="pfCards"></div>
+      </div>
     </div>
   </section>
 
@@ -1304,7 +1409,7 @@ main section[hidden] { display: none; }
   const MOODS = ['Abençoada', 'Feliz', 'Tranquila', 'Cansada', 'Sensível'];
   const WEEK_FIELDS = { wFoco: 'foco', wVit: 'vit', wApr: 'apr', wProx: 'prox' };
 
-  const COLS = ['eventos', 'metas', 'compras', 'cardapio', 'familia', 'dias', 'habitos', 'intencoes', 'semanas', 'sonhos', 'novena', 'cadernos', 'notas'];
+  const COLS = ['eventos', 'metas', 'compras', 'cardapio', 'familia', 'dias', 'habitos', 'intencoes', 'semanas', 'sonhos', 'novena', 'cadernos', 'notas', 'cfg', 'sequencias', 'financas'];
   const S = {};
   const limpar = () => COLS.forEach(c => S[c] = {});
   limpar();
@@ -1487,7 +1592,7 @@ main section[hidden] { display: none; }
     if (!$('s-' + tab)) tab = 'hoje';
     document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 's-' + tab);
     document.querySelectorAll('#dnav a, #bnav a, #mnav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab));
-    $('btnMore').classList.toggle('on', ['semana', 'metas', 'bemestar', 'jardim', 'conta', 'notas'].includes(tab));
+    $('btnMore').classList.toggle('on', ['semana', 'metas', 'bemestar', 'jardim', 'conta', 'notas', 'dinheiro', 'jeito'].includes(tab));
     $('moreMenu').classList.remove('open');
     render();
   }
@@ -1666,7 +1771,7 @@ main section[hidden] { display: none; }
     const b = dia(bDia);
     $('cups').innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" data-cup="${i + 1}" class="${i < (b.agua || 0) ? 'on' : ''}" aria-label="Copo ${i + 1}">💧</button>`).join('');
     $('moods').innerHTML = MOODS.map(m => `<button type="button" data-mood="${m}" class="${b.humor === m ? 'on' : ''}">${m}</button>`).join('');
-    keep('bSono', b.sono); keep('bGrat', b.grat);
+    keep('bGrat', b.grat);
 
     let wv = '';
     for (let i = 6; i >= 0; i--) {
@@ -1702,6 +1807,7 @@ main section[hidden] { display: none; }
 
     /* CONTA */
     $('contaEmail').textContent = userEmail || '—';
+    renderExtras();
     bioUI();
     if (tab === 'notas') renderNotas();
     enviarWidget();
@@ -1709,6 +1815,193 @@ main section[hidden] { display: none; }
   }
 
   /* EVENTOS */
+
+  /* ---------- Preferências (Do seu jeito) ---------- */
+  const PREF0 = { nome: 'Mari', cor: 'manto', metaSono: 7.5, metaPag: 20, metaEcon: 0, metaFat: 0,
+    cards: { ano: 1, prio: 1, bf: 1, dica: 1, datas: 1, hab: 1, comp: 1, sono: 1, leit: 1, seq: 1, din: 1, ref: 1 } };
+  const CARD_NOMES = { ano: 'Dia do ano', prio: '3 prioridades', bf: 'Borboleta do dia', dica: 'Dica do dia', datas: 'Datas da família', hab: 'Hábitos', comp: 'Compromissos', sono: 'Sono', leit: 'Leitura', seq: 'Dias seguidos', din: 'Dinheiro', ref: 'Fechando o dia' };
+  const TEMAS = { manto: ['#162D50', '#224375', '#0E1D36', 'Azul manto'], rose: ['#6E2A40', '#9A4560', '#42182A', 'Rosé'], salvia: ['#1E544C', '#2A7B6F', '#11332E', 'Sálvia'], lavanda: ['#3D3370', '#5A4C99', '#241E45', 'Lavanda'] };
+  const pref = () => { const p = S.cfg.prefs || {}; return { ...PREF0, ...p, cards: { ...PREF0.cards, ...(p.cards || {}) } }; };
+  const setPref = p => put('cfg', 'prefs', { ...(S.cfg.prefs || {}), ...p });
+  function aplicaTema() {
+    const t = TEMAS[pref().cor] || TEMAS.manto, r = document.documentElement.style;
+    r.setProperty('--manto', t[0]); r.setProperty('--manto-mid', t[1]); r.setProperty('--manto-deep', t[2]);
+  }
+  const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+  /* ---------- Sono ---------- */
+  const hm = s => { if (!s) return null; const [a, b] = s.split(':').map(Number); return a * 60 + b; };
+  const horasSono = x => { const d = hm(x.deitei), a = hm(x.acordei); if (d == null || a == null) return x.sono ?? null; let m = a - d; if (m <= 0) m += 1440; return Math.round(m / 6) / 10; };
+  const fmtH = v => { const h = Math.floor(v), m = Math.round((v - h) * 60); return h + ':' + pad(m === 60 ? 0 : m); };
+  const tarde = x => { const d = hm(x.deitei); return d != null && (d >= 23 * 60 || d < 6 * 60); };
+  function gauge(v, meta) {
+    const max = Math.max(meta * 1.35, 9), f = Math.min(1, (v || 0) / max), fm = meta / max, th = Math.PI * (1 - fm);
+    const mx = 100 + 80 * Math.cos(th), my = 105 - 80 * Math.sin(th);
+    return `<svg viewBox="0 0 200 122" style="width:100%;max-width:230px;display:block;margin:6px auto 0" aria-label="${v == null ? 'Sono não registrado' : fmtH(v) + ' horas dormidas'}">
+      <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="var(--line)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="${(v || 0) >= meta ? 'var(--salvia)' : 'var(--ouro)'}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(251.3 * f).toFixed(1)} 999"/>
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="var(--familia)"/>
+      <text x="100" y="90" text-anchor="middle" font-size="34" font-weight="800" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif">${v == null ? '--' : fmtH(v)}</text>
+      <text x="100" y="112" text-anchor="middle" font-size="11" fill="var(--soft)" font-family="Plus Jakarta Sans, sans-serif">horas dormidas · meta ${fmtH(meta)}</text></svg>`;
+  }
+  function sonoHTML(d) {
+    const x = dia(d), v = horasSono(x), meta = pref().metaSono;
+    return gauge(v, meta) + `<div class="horas"><label>Deitei<input type="time" data-sdei="${d}" value="${esc(x.deitei || '')}"></label><label>Acordei<input type="time" data-sacd="${d}" value="${esc(x.acordei || '')}"></label></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">A noite conta para o dia em que você acordou.</p>`;
+  }
+  function dicaSono() {
+    const noites = []; for (let i = 0; i < 30; i++) { const d = addD(hoje, -i), x = dia(d), v = horasSono(x); if (v != null && x.deitei) noites.push({ v, t: tarde(x) }); }
+    const cedo = noites.filter(n => !n.t).map(n => n.v), tard = noites.filter(n => n.t).map(n => n.v), meta = pref().metaSono;
+    if (cedo.length >= 2 && tard.length >= 2) return `Nas noites em que você deitou antes das 23h, dormiu em média ${fmtH(media(cedo))}. Quando deitou depois, foram ${fmtH(media(tard))}.`;
+    if (noites.length >= 3) { const m = media(noites.map(n => n.v)); return m >= meta ? `Sua média recente é ${fmtH(m)} por noite. Você está batendo a meta, continue assim!` : `Sua média recente é ${fmtH(m)} por noite, ${fmtH(meta - m)} abaixo da meta. Deitar 30 minutos mais cedo já ajuda.`; }
+    return 'Registre a hora em que deitou e acordou por alguns dias para receber dicas sobre o seu sono.';
+  }
+
+  /* ---------- Leitura ---------- */
+  function leitHTML() {
+    const meta = pref().metaPag, p = dia(hoje).pag || 0;
+    let barras = '', total = 0;
+    for (let i = 6; i >= 0; i--) { const d = addD(hoje, -i), v = dia(d).pag || 0; barras += `<div><b style="color:var(--ink)">${v || ''}</b><i style="height:${Math.min(100, v / Math.max(meta, 1) * 80)}%"></i>${DIAS[parse(d).getDay()].slice(0, 1)}</div>`; }
+    Object.entries(S.dias).forEach(([d, x]) => { if (d.slice(0, 4) === hoje.slice(0, 4)) total += x.pag || 0; });
+    return `<div class="seq-top"><div class="seq-num">${p}</div><div><b>de ${meta} páginas hoje</b><br><span class="muted">${total} páginas em ${hoje.slice(0, 4)}</span></div></div>
+      <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, p / Math.max(meta, 1) * 100)}%"></i></div>
+      <div class="pagbtn"><button type="button" data-pag="5">+5</button><button type="button" data-pag="10">+10</button><button type="button" data-pag="20">+20</button><button type="button" class="x" data-pag="-5">−5</button></div>
+      <div class="barras" style="height:70px">${barras}</div>`;
+  }
+  function dicaLeit() {
+    const meta = pref().metaPag, ult = []; for (let i = 1; i <= 7; i++) ult.push(dia(addD(hoje, -i)).pag || 0);
+    const lidos = ult.filter(Boolean).length;
+    if (!lidos) return `Que tal ${Math.min(meta, 10)} páginas antes de dormir, no lugar do celular? Deixe o livro na mesa de cabeceira.`;
+    const m = media(ult);
+    return m >= meta ? `Nos últimos 7 dias você leu em média ${Math.round(m)} páginas por dia. Meta batida!` : `Você leu em ${lidos} dos últimos 7 dias, em média ${Math.round(m)} páginas por dia. Faltam ${Math.ceil(meta - m)} por dia para a meta.`;
+  }
+
+  /* ---------- Sequências ---------- */
+  const MARCOS = [3, 7, 14, 30, 60, 100, 180, 365];
+  const diasSeq = q => Math.max(0, Math.round((parse(hoje) - parse(q.inicio)) / 864e5));
+  const seqOrd = () => Object.entries(S.sequencias).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  function seqHTML(completo) {
+    const l = seqOrd();
+    if (!l.length) return `<p class="muted" style="margin:6px 0 0">${completo ? 'Nenhuma sequência ainda.' : 'Crie suas sequências na aba <a href="#bemestar" style="color:var(--manto);font-weight:700">Bem-estar</a>.'}</p>`;
+    return l.map(([id, q]) => {
+      const n = diasSeq(q), prox = MARCOS.find(m => m > n) || n + 100, ant = [...MARCOS].reverse().find(m => m <= n) || 0;
+      return `<div class="seq"><div class="seq-top"><div class="seq-num">${n}</div><div style="flex:1"><b>${esc(q.nome)}</b><br><span class="muted">dia${n === 1 ? '' : 's'} seguido${n === 1 ? '' : 's'} · faltam ${prox - n} para ${prox}${q.rec ? ' · recorde ' + q.rec : ''}</span></div></div>
+        <div class="bar" style="margin-top:8px"><i style="width:${Math.round((n - ant) / (prox - ant) * 100)}%"></i></div>
+        ${completo ? `<div class="marcos">${MARCOS.map(m => `<span class="${n >= m ? 'ok' : ''}">${m}</span>`).join('')}</div>` : ''}
+        <div class="row" style="margin-top:8px"><button type="button" class="x" data-seqfail="${esc(id)}">Escorreguei, recomeçar</button>${completo ? `<button type="button" class="x" data-del="sequencias" data-id="${esc(id)}">Apagar</button>` : ''}</div></div>`;
+    }).join('');
+  }
+
+  /* ---------- Dinheiro ---------- */
+  let dnMesSel = null;
+  const anoFin = () => hoje.slice(0, 4);
+  const fin = ym => S.financas[ym] || {};
+  function barrasMes(campo, metaMes) {
+    const a = anoFin(), mAtual = +hoje.slice(5, 7), vals = MESES.map((_, i) => fin(a + '-' + pad(i + 1))[campo] || 0);
+    const max = Math.max(metaMes || 0, ...vals, 1);
+    return (metaMes ? `<div class="linha" style="bottom:calc(${metaMes / max * 78}% + 16px)"></div>` : '') +
+      vals.map((v, i) => `<div><b style="color:var(--ink);font-size:10px">${v ? (v >= 1000 ? (v / 1000).toFixed(1).replace('.0', '') + 'k' : v) : ''}</b><i class="${i + 1 > mAtual ? 'fut' : ''}" style="height:${v / max * 78}%"></i>${MESES[i].slice(0, 1).toUpperCase()}</div>`).join('');
+  }
+  function resumoDin() {
+    const p = pref(), a = anoFin(); let tot = 0;
+    for (let i = 1; i <= 12; i++) tot += fin(a + '-' + pad(i)).guardado || 0;
+    const mAtual = +hoje.slice(5, 7), restam = 12 - mAtual + 1, falta = Math.max(0, p.metaEcon - tot);
+    const ft = fin(hoje.slice(0, 7)).fat || 0, dmes = new Date(+a, mAtual, 0).getDate(), dHoje = +hoje.slice(8, 10);
+    return { tot, falta, porMes: falta / restam, ft, ritmo: dHoje ? ft / dHoje * dmes : 0, pct: p.metaEcon ? Math.min(100, tot / p.metaEcon * 100) : 0, pctFt: p.metaFat ? ft / p.metaFat * 100 : 0 };
+  }
+  function renderDinheiro() {
+    const p = pref(), a = anoFin(), r = resumoDin(), mAtual = +hoje.slice(5, 7);
+    if (!dnMesSel || dnMesSel.slice(0, 4) !== a) dnMesSel = hoje.slice(0, 7);
+    $('dnTit').textContent = 'Guardar em ' + a;
+    keep('dnMeta', p.metaEcon || '');
+    $('dnTotal').textContent = brl(r.tot);
+    $('dnSub').textContent = p.metaEcon ? `guardado de ${brl(p.metaEcon)} · faltam ${brl(r.falta)}` : 'guardado este ano · defina uma meta acima';
+    $('dnPct').textContent = p.metaEcon ? Math.round(r.pct) + '% da meta' : 'Sem meta';
+    $('dnBar').style.width = r.pct + '%';
+    $('dnDica').innerHTML = '<b>DICA</b>' + esc(p.metaEcon ? (r.falta ? `Para bater a meta, guarde ${brl(r.porMes)} por mês até dezembro.` : 'Meta do ano batida! Que tal definir um próximo sonho?') : 'Defina quanto quer guardar no ano e o planner mostra quanto falta por mês.');
+    if (!$('dnMes').contains(document.activeElement)) $('dnMes').innerHTML = MESES.map((m, i) => `<option value="${a}-${pad(i + 1)}" ${a + '-' + pad(i + 1) === dnMesSel ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)} ${a}</option>`).join('');
+    keep('dnVal', fin(dnMesSel).guardado || '');
+    $('dnBarras').innerHTML = barrasMes('guardado', p.metaEcon / 12);
+    keep('ftMeta', p.metaFat || '');
+    $('ftMesTxt').textContent = 'Faturado em ' + MESES[mAtual - 1] + ' (R$)';
+    keep('ftVal', r.ft || '');
+    $('ftTotal').textContent = brl(r.ft);
+    $('ftSub').textContent = p.metaFat ? `de ${brl(p.metaFat)} em ${MESES[mAtual - 1]} · no ritmo atual, ${brl(r.ritmo)} no fim do mês` : 'faturado este mês · defina a meta mensal acima';
+    $('ftPct').textContent = p.metaFat ? Math.round(r.pctFt) + '% da meta' : 'Sem meta';
+    $('ftBar').style.width = Math.min(100, r.pctFt) + '%';
+    $('ftBarras').innerHTML = barrasMes('fat', p.metaFat);
+    const ants = []; for (let i = 1; i <= 3; i++) { const d = new Date(+a, mAtual - 1 - i, 1), v = fin(d.getFullYear() + '-' + pad(d.getMonth() + 1)).fat; if (v) ants.push(v); }
+    $('ftDica').innerHTML = '<b>DICA</b>' + esc(!p.metaFat ? 'Registre o faturamento de cada mês para acompanhar o crescimento da corretora.' : r.ft >= p.metaFat ? 'Meta do mês batida! Parabéns!' : ants.length ? `Nos últimos meses a média foi ${brl(media(ants))}. Faltam ${brl(p.metaFat - r.ft)} para a meta deste mês.` : `Faltam ${brl(p.metaFat - r.ft)} para a meta deste mês.`);
+  }
+
+  /* ---------- Dicas gerais ---------- */
+  function dicas() {
+    const l = [dicaSono(), dicaLeit()];
+    const hum = { bom: [0, 0], outro: [0, 0] };
+    for (let i = 1; i <= 30; i++) { const x = dia(addD(hoje, -i)); if (!x.humor) continue; const g = (x.agua || 0) >= 6 ? hum.bom : hum.outro; g[1]++; if (['Abençoada', 'Feliz'].includes(x.humor)) g[0]++; }
+    if (hum.bom[1] >= 3 && hum.outro[1] >= 3 && hum.bom[0] / hum.bom[1] > hum.outro[0] / hum.outro[1] + 0.15) l.push(`Nos dias em que você bebeu 6 copos ou mais, se sentiu feliz ou abençoada em ${Math.round(hum.bom[0] / hum.bom[1] * 100)}% das vezes. Nos outros, ${Math.round(hum.outro[0] / hum.outro[1] * 100)}%.`);
+    const sq = seqOrd().map(([, q]) => ({ q, n: diasSeq(q) })).map(o => ({ ...o, p: MARCOS.find(m => m > o.n) })).filter(o => o.p).sort((a, b) => (a.p - a.n) - (b.p - b.n))[0];
+    if (sq) l.push(`Faltam ${sq.p - sq.n} dia${sq.p - sq.n > 1 ? 's' : ''} para você completar ${sq.p} dias seguidos de “${sq.q.nome}”.`);
+    const hb = habs(), dm = +hoje.slice(8, 10);
+    if (hb.length && dm >= 5) {
+      const c = hb.map(([id, x]) => { let f = 0; for (let i = 1; i <= dm; i++) if ((dia(hoje.slice(0, 8) + pad(i)).hab || {})[id]) f++; return { n: x.nome, f }; }).sort((a, b) => a.f - b.f)[0];
+      l.push(`Este mês, “${c.n}” foi feito em ${c.f} de ${dm} dias. Que tal colocá-lo nas prioridades de amanhã?`);
+    }
+    const p = pref(), r = resumoDin();
+    if (p.metaEcon && r.falta) l.push(`Para guardar ${brl(p.metaEcon)} no ano, faltam ${brl(r.porMes)} por mês até dezembro.`);
+    return l;
+  }
+
+  /* ---------- Render dos extras ---------- */
+  function renderExtras() {
+    aplicaTema();
+    const p = pref(), y = +hoje.slice(0, 4), ini = new Date(y, 0, 1), dAno = Math.round((parse(hoje) - ini) / 864e5) + 1, tAno = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+    $('hjAno').textContent = `Dia ${dAno} de ${tAno} · ${Math.round(dAno / tAno * 100)}% de ${y}`;
+    $('hjAnoBar').style.width = (dAno / tAno * 100) + '%';
+    $('hjOla').textContent = (new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite') + ', ' + (p.nome || 'Mari') + '!';
+    document.querySelectorAll('#s-hoje [data-card]').forEach(el => el.hidden = !p.cards[el.dataset.card]);
+    if (!$('hjSono').contains(document.activeElement)) $('hjSono').innerHTML = sonoHTML(hoje) + '<div class="dica"><b>DICA</b>' + esc(dicaSono()) + '</div>';
+    $('hjSonoMeta').textContent = 'Meta ' + fmtH(p.metaSono);
+    if (!$('beSono').contains(document.activeElement)) $('beSono').innerHTML = sonoHTML(bDia);
+    $('hjLeitMeta').textContent = p.metaPag + ' pág/dia';
+    $('hjLeit').innerHTML = leitHTML() + '<div class="dica"><b>DICA</b>' + esc(dicaLeit()) + '</div>';
+    $('hjSeq').innerHTML = seqHTML(false);
+    $('beSeq').innerHTML = seqHTML(true);
+    const r = resumoDin();
+    $('hjDin').innerHTML = `<div class="seq-top"><div class="money" style="font-size:30px">${brl(r.tot)}</div><div class="muted">guardado em ${anoFin()}${p.metaEcon ? '<br>' + Math.round(r.pct) + '% de ' + brl(p.metaEcon) : ''}</div></div>${p.metaEcon ? `<div class="bar" style="margin-top:8px"><i style="width:${r.pct}%"></i></div>` : ''}${p.metaFat ? `<p class="muted" style="margin:10px 0 0">Corretora em ${MESES[+hoje.slice(5, 7) - 1]}: <b style="color:var(--ink)">${brl(r.ft)}</b> de ${brl(p.metaFat)}</p>` : ''}`;
+    const dl = dicas(); $('hjDica').textContent = dl[(+hoje.slice(8, 10)) % dl.length];
+    if (tab === 'dinheiro') renderDinheiro();
+    if (tab === 'jeito') {
+      keep('pfNome', S.cfg.prefs?.nome || ''); keep('pfSono', p.metaSono); keep('pfPag', p.metaPag);
+      $('pfTemas').innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" data-tema="${k}" class="${p.cor === k ? 'on' : ''}" style="background:linear-gradient(135deg,${t[2]},${t[1]})" aria-label="${t[3]}" title="${t[3]}"></button>`).join('');
+      $('pfCards').innerHTML = Object.entries(CARD_NOMES).map(([k, n]) => `<label><input type="checkbox" class="chk" data-pfcard="${k}" ${p.cards[k] ? 'checked' : ''}> ${n}</label>`).join('');
+    }
+  }
+
+  /* ---------- Eventos dos extras ---------- */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    if (d.pag) setDia(hoje, { pag: Math.max(0, (dia(hoje).pag || 0) + +d.pag) });
+    else if (d.seqfail) { const q = S.sequencias[d.seqfail]; if (q) put('sequencias', d.seqfail, { ...q, rec: Math.max(q.rec || 0, diasSeq(q)), inicio: hoje }); }
+    else if (d.dn) { const v = fin(dnMesSel); put('financas', dnMesSel, { ...v, guardado: (v.guardado || 0) + +d.dn }); }
+    else if (d.tema) setPref({ cor: d.tema });
+  });
+  document.addEventListener('change', e => {
+    const t = e.target, d = t.dataset, id = t.id, num = () => Math.max(0, parseFloat(t.value) || 0);
+    if (d.sdei || d.sacd) { const k = d.sdei || d.sacd, x = { ...dia(k), [d.sdei ? 'deitei' : 'acordei']: t.value }; x.sono = horasSono(x); setDia(k, x); }
+    else if (d.pfcard) { const c = { ...pref().cards, [d.pfcard]: t.checked ? 1 : 0 }; setPref({ cards: c }); }
+    else if (id === 'dnMeta') setPref({ metaEcon: num() });
+    else if (id === 'dnMes') { dnMesSel = t.value; render(); }
+    else if (id === 'dnVal') put('financas', dnMesSel, { ...fin(dnMesSel), guardado: num() });
+    else if (id === 'ftMeta') setPref({ metaFat: num() });
+    else if (id === 'ftVal') { const ym = hoje.slice(0, 7); put('financas', ym, { ...fin(ym), fat: num() }); }
+    else if (id === 'pfNome') setPref({ nome: t.value.trim() });
+    else if (id === 'pfSono') setPref({ metaSono: Math.min(12, Math.max(4, parseFloat(t.value) || 7.5)) });
+    else if (id === 'pfPag') setPref({ metaPag: Math.max(1, parseInt(t.value) || 20) });
+  });
+  $('fSeq').addEventListener('submit', e => { e.preventDefault(); put('sequencias', uid(), { nome: $('sqNome').value.trim(), inicio: $('sqDesde').value && $('sqDesde').value <= hoje ? $('sqDesde').value : hoje, rec: 0, t: Date.now() }); e.target.reset(); });
 
   /* ---------- Eventos ---------- */
   document.addEventListener('click', e => {
@@ -1756,7 +2049,6 @@ main section[hidden] { display: none; }
     else if (d.wt !== undefined) { const w = S.semanas[wk] || {}, a = (w.tarefas || []).map(x => ({ ...x })); a[+d.wt].ok = t.checked; setW({ tarefas: a }); }
     else if (d.et) { const m = S.metas[d.et], a = (m.etapas || []).map(x => ({ ...x })); a[+d.i].ok = t.checked; put('metas', d.et, { ...m, etapas: a }); }
     else if (id === 'bDia') { bDia = t.value || hoje; render(); }
-    else if (id === 'bSono') setDia(bDia, { sono: t.value === '' ? null : +t.value });
   });
 
   const form = (id, fn) => $(id).addEventListener('submit', e => { e.preventDefault(); fn(); e.target.reset(); if (id === 'fFam') $('fmRep').checked = true; });
