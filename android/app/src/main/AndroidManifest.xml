@@ -23,5 +23,11 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_cal" />
     </receiver>
+    <receiver android:name=".NotasWidget" android:exported="true" android:label="Planner da Mari · Notas">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notas" />
+    </receiver>
   </application>
 </manifest>

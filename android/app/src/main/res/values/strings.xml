@@ -1,4 +1,5 @@
 <resources>
   <string name="widget_desc">Prioridades, compromissos e água de hoje</string>
   <string name="widget_cal_desc">Calendário do mês com compromissos e datas da família</string>
+  <string name="widget_notas_desc">Atalhos para os assuntos do bloco de notas</string>
 </resources>

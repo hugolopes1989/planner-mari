@@ -785,6 +785,20 @@ main section[hidden] { display: none; }
   display: block;
   object-fit: contain;
 }
+
+/* ================= NOTAS ================= */
+.cads { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.cads button { flex: none; border: 1.5px solid var(--c); background: transparent; min-height: 40px; }
+.cads button.on { background: var(--c); color: #FFFFFF; }
+.cads button small { opacity: .75; margin-left: 4px; font-weight: 600; }
+.nlist { display: grid; gap: 10px; margin-top: 12px; }
+.nitem { text-align: left; display: block; width: 100%; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--c); min-height: auto; font-weight: 400; }
+.nitem b { display: block; font-size: 15px; }
+.nitem span { display: block; color: var(--soft); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nitem i { font-style: normal; font-size: 11.5px; color: var(--soft); }
+#ntTxt { min-height: 46vh; resize: vertical; line-height: 1.6; }
+@media (max-width: 819px) { .notas-g.editando > .n-lista { display: none; } }
+@media (min-width: 820px) { .notas-g { grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); } .notas-g:not(.editando) > .n-ed { display: none; } }
 </style>
 </head>
 <body>
@@ -844,6 +858,7 @@ main section[hidden] { display: none; }
       <a href="#metas">Metas</a>
       <a href="#bemestar">Bem-estar</a>
       <a href="#jardim">Jardim</a>
+      <a href="#notas">Notas</a>
       <a href="#conta">Conta</a>
     </nav>
   </div>
@@ -880,7 +895,8 @@ main section[hidden] { display: none; }
     <a href="#metas">🎯 Metas 2027</a>
     <a href="#bemestar">🌿 Bem-estar</a>
     <a href="#jardim">🦋 Jardim</a>
-    <a href="#conta" style="grid-column: 1 / -1">🔐 Conta & Sincronização</a>
+    <a href="#notas">📝 Notas</a>
+    <a href="#conta">🔐 Conta & Sincronização</a>
   </div>
 </div>
 
@@ -1183,6 +1199,28 @@ main section[hidden] { display: none; }
     </div>
   </section>
 
+  <!-- ABA: NOTAS -->
+  <section id="s-notas" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-header-icon"><h2>Minhas notas</h2><button type="button" class="btn-manto" id="ntNova">+ Nova nota</button></div>
+      <input id="ntBusca" type="search" placeholder="Buscar em todas as notas" aria-label="Buscar notas" style="margin-top:10px">
+      <div class="cads" id="cads" style="margin-top:12px"></div>
+      <form id="fCad" class="row" style="margin-top:10px"><input id="cadNovo" placeholder="Novo assunto, ex.: Corretora" aria-label="Novo assunto" required><button type="submit" class="btn-ouro">+ Assunto</button></form>
+    </div>
+    <div class="g2 notas-g" id="notasG">
+      <div class="card n-lista">
+        <div class="row"><input id="cadNome" aria-label="Nome do assunto" style="flex:1 1 160px;font-weight:700"><button type="button" class="x" id="cadCor">Trocar cor</button><button type="button" class="x" id="cadDel">Apagar assunto</button></div>
+        <div class="nlist" id="nlist"></div>
+      </div>
+      <div class="card n-ed" id="nEd">
+        <div class="row"><button type="button" class="x" id="ntVoltar">‹ Voltar</button><span style="flex:1"></span><select id="ntCad" aria-label="Assunto da nota" style="flex:0 1 170px"></select><button type="button" class="x" id="ntDel">Apagar</button></div>
+        <input id="ntTit" placeholder="Título" aria-label="Título" style="margin-top:10px;font-weight:700;font-size:17px">
+        <textarea id="ntTxt" placeholder="Escreva aqui…" aria-label="Nota" style="margin-top:10px"></textarea>
+        <p class="muted" id="ntInfo" style="margin:6px 0 0"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ABA: CONTA & SINCRONIZAÇÃO -->
   <section id="s-conta" hidden>
     <div class="card" style="max-width:540px">
@@ -1266,7 +1304,7 @@ main section[hidden] { display: none; }
   const MOODS = ['Abençoada', 'Feliz', 'Tranquila', 'Cansada', 'Sensível'];
   const WEEK_FIELDS = { wFoco: 'foco', wVit: 'vit', wApr: 'apr', wProx: 'prox' };
 
-  const COLS = ['eventos', 'metas', 'compras', 'cardapio', 'familia', 'dias', 'habitos', 'intencoes', 'semanas', 'sonhos', 'novena'];
+  const COLS = ['eventos', 'metas', 'compras', 'cardapio', 'familia', 'dias', 'habitos', 'intencoes', 'semanas', 'sonhos', 'novena', 'cadernos', 'notas'];
   const S = {};
   const limpar = () => COLS.forEach(c => S[c] = {});
   limpar();
@@ -1379,12 +1417,74 @@ main section[hidden] { display: none; }
   $('evCat').innerHTML = Object.keys(CATS).map(c => `<option>${c}</option>`).join('');
   $('mtArea').innerHTML = Object.keys(AREAS).map(c => `<option>${c}</option>`).join('');
 
+  /* Notas */
+  const CORES_NOTA = ['#224375', '#B85D6F', '#2A7B6F', '#69569E', '#C69B2E', '#3A66A8', '#C97B84', '#9C6B43'];
+  let notaCad = null, notaSel = null, novaNotaPend = false, semeouNotas = false, cadDelArm = false;
+  const cadsOrd = () => Object.entries(S.cadernos).sort((a, b) => (a[1].t || 0) - (b[1].t || 0));
+  const notasDe = id => Object.entries(S.notas).filter(([, n]) => n.cad === id);
+  function criarNota() {
+    if (!notaCad) return;
+    const id = uid(); notaSel = id;
+    put('notas', id, { cad: notaCad, tit: '', txt: '', t: Date.now(), up: Date.now() });
+    setTimeout(() => $('ntTit').focus(), 50);
+  }
+  function renderNotas() {
+    const cads = cadsOrd();
+    if (autenticado && DEK && !cads.length && !semeouNotas) {
+      semeouNotas = true;
+      ['Pessoal', 'Casa', 'Trabalho'].forEach((n, i) => put('cadernos', 'c' + uid(), { nome: n, cor: CORES_NOTA[i], t: Date.now() + i }));
+      return;
+    }
+    if (!notaCad || !S.cadernos[notaCad]) notaCad = cads[0]?.[0] || null;
+    if (novaNotaPend && notaCad && DEK) { novaNotaPend = false; criarNota(); return; }
+    $('cads').innerHTML = cads.map(([id, c]) => `<button type="button" data-cad="${esc(id)}" class="${id === notaCad && !busca ? 'on' : ''}" style="--c:${esc(c.cor)}">${esc(c.nome)}<small>${notasDe(id).length}</small></button>`).join('');
+    const cad = S.cadernos[notaCad];
+    keep('cadNome', cad?.nome || '');
+    $('cadDel').textContent = cadDelArm ? 'Toque de novo para apagar' : 'Apagar assunto';
+    const lista = (busca ? Object.entries(S.notas).filter(([, n]) => ((n.tit || '') + ' ' + (n.txt || '')).toLowerCase().includes(busca)) : notasDe(notaCad))
+      .sort((a, b) => (b[1].up || 0) - (a[1].up || 0));
+    $('nlist').innerHTML = lista.length ? lista.map(([id, n]) => `<button type="button" class="nitem" data-nota="${esc(id)}" style="--c:${esc(S.cadernos[n.cad]?.cor || '#224375')}"><b>${esc(n.tit || 'Sem título')}</b><span>${esc((n.txt || '').slice(0, 120) || 'Nota vazia')}</span><i>${busca ? esc(S.cadernos[n.cad]?.nome || '') + ' · ' : ''}${new Date(n.up || n.t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</i></button>`).join('')
+      : `<p class="muted" style="margin:6px 0 0">${busca ? 'Nada encontrado.' : 'Nenhuma nota neste assunto ainda. Toque em “+ Nova nota”.'}</p>`;
+    const n = notaSel && S.notas[notaSel];
+    $('notasG').classList.toggle('editando', !!n);
+    if (n) {
+      $('ntCad').innerHTML = cads.map(([id, c]) => `<option value="${esc(id)}" ${id === n.cad ? 'selected' : ''}>${esc(c.nome)}</option>`).join('');
+      keep('ntTit', n.tit); keep('ntTxt', n.txt);
+      $('ntInfo').textContent = 'Salva automaticamente · ' + new Date(n.up || n.t).toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+  }
+  let busca = '';
+  $('ntBusca').addEventListener('input', e => { busca = e.target.value.trim().toLowerCase(); renderNotas(); });
+  $('ntNova').addEventListener('click', () => { busca = ''; $('ntBusca').value = ''; criarNota(); });
+  $('ntVoltar').addEventListener('click', () => { notaSel = null; renderNotas(); });
+  $('ntDel').addEventListener('click', () => { if (notaSel) { const id = notaSel; notaSel = null; del('notas', id); } });
+  $('ntCad').addEventListener('change', e => { const n = S.notas[notaSel]; if (n) { notaCad = e.target.value; put('notas', notaSel, { ...n, cad: e.target.value, up: Date.now() }); } });
+  $('ntTit').addEventListener('input', e => { const n = S.notas[notaSel]; if (n) editar('notas', notaSel, { ...n, tit: e.target.value, up: Date.now() }); });
+  $('ntTxt').addEventListener('input', e => { const n = S.notas[notaSel]; if (n) editar('notas', notaSel, { ...n, txt: e.target.value, up: Date.now() }); });
+  $('ntTit').addEventListener('change', () => renderNotas());
+  $('ntTxt').addEventListener('change', () => renderNotas());
+  $('cadNome').addEventListener('change', e => { const c = S.cadernos[notaCad], v = e.target.value.trim(); if (c && v) put('cadernos', notaCad, { ...c, nome: v }); });
+  $('cadCor').addEventListener('click', () => { const c = S.cadernos[notaCad]; if (c) put('cadernos', notaCad, { ...c, cor: CORES_NOTA[(CORES_NOTA.indexOf(c.cor) + 1) % CORES_NOTA.length] }); });
+  $('cadDel').addEventListener('click', () => {
+    if (!notaCad) return;
+    if (!cadDelArm) { cadDelArm = true; renderNotas(); setTimeout(() => { cadDelArm = false; renderNotas(); }, 4000); return; }
+    cadDelArm = false; const id = notaCad;
+    notasDe(id).forEach(([nid]) => del('notas', nid)); notaCad = null; notaSel = null; del('cadernos', id);
+  });
+  $('fCad').addEventListener('submit', e => { e.preventDefault(); const id = 'c' + uid(); notaCad = id; notaSel = null; put('cadernos', id, { nome: $('cadNovo').value.trim(), cor: CORES_NOTA[Object.keys(S.cadernos).length % CORES_NOTA.length], t: Date.now() }); e.target.reset(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-cad],[data-nota]'); if (!b) return;
+    if (b.dataset.cad) { notaCad = b.dataset.cad; notaSel = null; busca = ''; $('ntBusca').value = ''; renderNotas(); }
+    else { notaSel = b.dataset.nota; const n = S.notas[notaSel]; if (n) notaCad = n.cad; renderNotas(); }
+  });
+
   function route() {
     tab = (location.hash || '#hoje').slice(1);
+    if (tab.startsWith('notas-')) { const x = tab.slice(6); if (x === 'nova') novaNotaPend = true; else { notaCad = x; notaSel = null; } tab = 'notas'; }
     if (!$('s-' + tab)) tab = 'hoje';
     document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 's-' + tab);
     document.querySelectorAll('#dnav a, #bnav a, #mnav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + tab));
-    $('btnMore').classList.toggle('on', ['semana', 'metas', 'bemestar', 'jardim', 'conta'].includes(tab));
+    $('btnMore').classList.toggle('on', ['semana', 'metas', 'bemestar', 'jardim', 'conta', 'notas'].includes(tab));
     $('moreMenu').classList.remove('open');
     render();
   }
@@ -1600,6 +1700,7 @@ main section[hidden] { display: none; }
     /* CONTA */
     $('contaEmail').textContent = userEmail || '—';
     bioUI();
+    if (tab === 'notas') renderNotas();
     enviarWidget();
     $('contaInfo').textContent = 'Tudo o que você anota é criptografado no seu aparelho com a sua senha antes de ir para a nuvem. Só você consegue ler, no celular ou no computador.';
   }
@@ -1784,7 +1885,7 @@ main section[hidden] { display: none; }
         famDe(k).forEach(([, f]) => prox.length < 4 && prox.push(dd + ' · ' + f.tit));
         evDe(k).forEach(([, e]) => prox.length < 4 && prox.push(dd + (e.hora ? ' ' + e.hora : '') + ' · ' + e.tit));
       }
-      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox })); } catch (e) {}
+      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
     }, 400);
   }
   function aplicarPendentes() {

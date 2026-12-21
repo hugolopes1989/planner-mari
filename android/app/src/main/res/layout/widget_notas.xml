@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent"
+  android:orientation="vertical" android:padding="8dp" android:background="@drawable/fundo_widget">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingBottom="2dp">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/borboleta" />
+    <TextView android:id="@+id/titulo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingStart="6dp" android:text="Minhas notas" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/btnNova" android:layout_width="wrap_content" android:layout_height="28dp" android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:background="@drawable/botao_agua" android:text="+ Nota" android:textColor="#0E1D36" android:textSize="12sp" android:textStyle="bold" />
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <TextView android:id="@+id/nt0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+    <TextView android:id="@+id/nt1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <TextView android:id="@+id/nt2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+    <TextView android:id="@+id/nt3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <TextView android:id="@+id/nt4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+    <TextView android:id="@+id/nt5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_margin="3dp" android:background="@drawable/pilula_nota" android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="8dp" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:visibility="invisible" />
+  </LinearLayout>
+</LinearLayout>
