@@ -1403,7 +1403,10 @@ main section[hidden] { display: none; }
     abertura = false;
     $('abre').classList.add('sai');
     setTimeout(() => $('abre')?.remove(), 800);
-    if (!autenticado) { document.body.classList.add('bloqueado'); setTimeout(() => ($('authEmail').value ? $('authPass') : $('authEmail')).focus(), 850); }
+    if (!autenticado) {
+      document.body.classList.add('bloqueado');
+      setTimeout(() => { if (window.MariApp && window.MariApp.bioAtivo() && !$('bioEntrar').hidden) $('bioEntrar').click(); else ($('authEmail').value ? $('authPass') : $('authEmail')).focus(); }, 850);
+    }
   });
 
   /* Navegação */
@@ -1894,8 +1897,25 @@ main section[hidden] { display: none; }
     try { f = JSON.parse(APP.pendentes() || '[]'); } catch (e) {}
     f.forEach(a => { if (a.t === 'agua' && a.d) setDia(a.d, { agua: Math.min(8, Math.max(dia(a.d).agua || 0, a.v || 0)) }); });
   }
+  /* Tranca o planner: no app, sempre que ele sai da tela; no navegador, depois de 5 minutos fora */
+  async function trancar() {
+    if (!autenticado) return;
+    autenticado = false;
+    document.body.classList.add('bloqueado');
+    $('authPass').value = ''; modoCadastro = false; updateAuthUI(); bioUI(); erro('');
+    for (const k of Object.keys(fila)) { clearTimeout(fila[k]); delete fila[k]; const i = k.indexOf('/'); try { await enviar(k.slice(0, i), k.slice(i + 1)); } catch (e) {} }
+    DEK = null; notaSel = null; limpar(); render();
+  }
+  window.__mariTrancar = trancar;
+  const pedirDigital = () => { if (!autenticado && !abertura && document.body.classList.contains('bloqueado') && !$('bioEntrar').hidden) $('bioEntrar').click(); };
+  let saiuEm = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (APP) return;
+    if (document.visibilityState === 'hidden') saiuEm = Date.now();
+    else if (saiuEm && Date.now() - saiuEm > 5 * 60 * 1000) trancar();
+  });
   window.__mariVoltou = async () => {
-    if (!DEK) return;
+    if (!DEK) { setTimeout(pedirDigital, 350); return; }
     try { if (!pendentes) { await carregarTudo(); } } catch (e) {}
     aplicarPendentes(); render();
   };

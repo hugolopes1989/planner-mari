@@ -60,6 +60,7 @@ public class MainActivity extends AppCompatActivity {
     String s = secao(i);
     if (!s.isEmpty()) web.evaluateJavascript("location.hash='" + s + "'", null);
   }
+  @Override protected void onStop() { super.onStop(); if (web != null) web.evaluateJavascript("window.__mariTrancar&&window.__mariTrancar()", null); }
   @Override protected void onResume() { super.onResume(); if (web != null) web.evaluateJavascript("window.__mariVoltou&&window.__mariVoltou()", null); }
   @Override protected void onSaveInstanceState(@NonNull Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
   @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
