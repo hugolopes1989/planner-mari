@@ -131,6 +131,7 @@ public class MainActivity extends AppCompatActivity {
     @JavascriptInterface public void widget(String json) {
       prefs.edit().putString("snap", json).apply();
       PlannerWidget.atualizarTodos(MainActivity.this);
+      CalendarioWidget.atualizarTodos(MainActivity.this);
     }
     @JavascriptInterface public String pendentes() {
       String f = prefs.getString("fila", "[]");
@@ -140,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
     @JavascriptInterface public void limparWidget() {
       prefs.edit().remove("snap").putString("fila", "[]").apply();
       PlannerWidget.atualizarTodos(MainActivity.this);
+      CalendarioWidget.atualizarTodos(MainActivity.this);
     }
   }
 }

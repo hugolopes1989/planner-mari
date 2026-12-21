@@ -1,1 +1,4 @@
-<resources><string name="widget_desc">Prioridades, compromissos e água de hoje</string></resources>
+<resources>
+  <string name="widget_desc">Prioridades, compromissos e água de hoje</string>
+  <string name="widget_cal_desc">Calendário do mês com compromissos e datas da família</string>
+</resources>

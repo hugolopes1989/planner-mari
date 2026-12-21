@@ -1773,7 +1773,18 @@ main section[hidden] { display: none; }
     widgetTimer = setTimeout(() => {
       const dh = dia(hoje);
       const ev = [...famDe(hoje).map(([, f]) => '♥ ' + f.tit), ...evDe(hoje).map(([, e]) => (e.hora ? e.hora + ' ' : '') + e.tit)];
-      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0 })); } catch (e) {}
+      const ym = hoje.slice(0, 7), nd = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), dias = {};
+      for (let i = 1; i <= nd; i++) {
+        const k = ym + '-' + pad(i), c = evDe(k).map(([, e]) => CATS[e.cat] || '#C69B2E').slice(0, 3), f = famDe(k).length > 0;
+        if (c.length || f) dias[i] = { c, f };
+      }
+      const prox = [];
+      for (let i = 0; i < 60 && prox.length < 4; i++) {
+        const k = addD(hoje, i), dd = fmt(k, { day: '2-digit', month: '2-digit' });
+        famDe(k).forEach(([, f]) => prox.length < 4 && prox.push(dd + ' · ' + f.tit));
+        evDe(k).forEach(([, e]) => prox.length < 4 && prox.push(dd + (e.hora ? ' ' + e.hora : '') + ' · ' + e.tit));
+      }
+      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox })); } catch (e) {}
     }, 400);
   }
   function aplicarPendentes() {
