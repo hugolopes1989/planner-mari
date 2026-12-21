@@ -49,7 +49,7 @@ public class CalendarioWidget extends AppWidgetProvider {
     Bundle op = m.getAppWidgetOptions(id);
     float dens = c.getResources().getDisplayMetrics().density;
     int wdp = Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 300), 180);
-    int hdp = Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 260) - 70, 140);
+    int hdp = Math.max(op.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 190) - 52, 110);
     float esc = Math.min(1.5f, 900f / (wdp * dens));
     int W = (int) (wdp * dens * esc), H = (int) (hdp * dens * esc);
     v.setImageViewBitmap(R.id.cal, calendario(W, H, dias));
