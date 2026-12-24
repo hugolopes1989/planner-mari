@@ -1,6 +1,8 @@
 package br.mari.planner;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -59,6 +61,13 @@ public class MainActivity extends AppCompatActivity {
     super.onNewIntent(i);
     String s = secao(i);
     if (!s.isEmpty()) web.evaluateJavascript("location.hash='" + s + "'", null);
+  }
+  @Override public void onRequestPermissionsResult(int req, @NonNull String[] p, @NonNull int[] r) {
+    super.onRequestPermissionsResult(req, p, r);
+    if (req == 77) {
+      js("window.__mariAgenda&&window.__mariAgenda(" + Agenda.permitido(this) + ")");
+      PlannerWidget.atualizarTodos(this); CalendarioWidget.atualizarTodos(this);
+    }
   }
   @Override protected void onStop() { super.onStop(); if (web != null) web.evaluateJavascript("window.__mariTrancar&&window.__mariTrancar()", null); }
   @Override protected void onResume() { super.onResume(); if (web != null) web.evaluateJavascript("window.__mariVoltou&&window.__mariVoltou()", null); }
@@ -139,6 +148,26 @@ public class MainActivity extends AppCompatActivity {
       String f = prefs.getString("fila", "[]");
       prefs.edit().putString("fila", "[]").apply();
       return f;
+    }
+    @JavascriptInterface public boolean agendaPermissao() { return Agenda.permitido(MainActivity.this); }
+    @JavascriptInterface public void agendaPedir() {
+      runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, 77));
+    }
+    @JavascriptInterface public String agendaListas() { return Agenda.listas(MainActivity.this).toString(); }
+    @JavascriptInterface public String agendaEventos(String de, String ate) {
+      org.json.JSONArray a = new org.json.JSONArray();
+      for (org.json.JSONObject o : Agenda.eventos(MainActivity.this, de, ate)) a.put(o);
+      return a.toString();
+    }
+    @JavascriptInterface public void agendaDesligar(String csv) {
+      prefs.edit().putString("gcal_off", csv == null ? "" : csv).apply();
+      PlannerWidget.atualizarTodos(MainActivity.this);
+      CalendarioWidget.atualizarTodos(MainActivity.this);
+    }
+    @JavascriptInterface public boolean agendaCriar(String calId, String titulo, String data, String hora) {
+      boolean ok = Agenda.criar(MainActivity.this, calId, titulo, data, hora);
+      if (ok) { PlannerWidget.atualizarTodos(MainActivity.this); CalendarioWidget.atualizarTodos(MainActivity.this); }
+      return ok;
     }
     @JavascriptInterface public void limparWidget() {
       prefs.edit().remove("snap").putString("fila", "[]").apply();

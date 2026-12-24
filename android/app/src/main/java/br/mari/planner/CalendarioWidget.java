@@ -36,12 +36,39 @@ public class CalendarioWidget extends AppWidgetProvider {
       JSONObject s = new JSONObject(c.getSharedPreferences("mari", Context.MODE_PRIVATE).getString("snap", "{}"));
       Calendar hoje = Calendar.getInstance();
       JSONObject mes = s.optJSONObject("mes");
-      if (mes != null && mes.optInt("a") == hoje.get(Calendar.YEAR) && mes.optInt("m") == hoje.get(Calendar.MONTH) + 1)
-        dias = mes.optJSONObject("dias") != null ? mes.optJSONObject("dias") : dias;
+      if (mes != null && mes.optInt("a") == hoje.get(Calendar.YEAR) && mes.optInt("m") == hoje.get(Calendar.MONTH) + 1 && mes.optJSONObject("dias") != null)
+        dias = mes.optJSONObject("dias");
+      SimpleDateFormat fy = new SimpleDateFormat("yyyy-MM-dd", Locale.US), fdm = new SimpleDateFormat("dd/MM", Locale.US);
+      String h0 = fy.format(hoje.getTime());
+      Calendar fimMes = (Calendar) hoje.clone(); fimMes.set(Calendar.DAY_OF_MONTH, hoje.getActualMaximum(Calendar.DAY_OF_MONTH));
+      Calendar lim = (Calendar) hoje.clone(); lim.add(Calendar.DAY_OF_MONTH, 45);
+      String ini = h0.substring(0, 8) + "01", fimM = fy.format(fimMes.getTime()), fimP = fy.format(lim.getTime());
+      java.util.List<JSONObject> gs = Agenda.eventos(c, ini, fimP.compareTo(fimM) > 0 ? fimP : fimM);
+      for (JSONObject g : gs) {
+        String d = g.optString("d");
+        if (!d.startsWith(h0.substring(0, 8))) continue;
+        String dk = String.valueOf(Integer.parseInt(d.substring(8, 10)));
+        JSONObject o = dias.optJSONObject(dk);
+        if (o == null) { o = new JSONObject().put("c", new JSONArray()); dias.put(dk, o); }
+        JSONArray cs = o.optJSONArray("c"); if (cs == null) { cs = new JSONArray(); o.put("c", cs); }
+        if (cs.length() < 3) cs.put(g.optString("cor"));
+      }
+      java.util.List<String[]> prox = new java.util.ArrayList<>();
       JSONArray px = s.optJSONArray("prox");
-      if (px != null && px.length() > 0) {
+      for (int k = 0; px != null && k < px.length(); k++) {
+        Object o = px.get(k);
+        if (o instanceof JSONObject) prox.add(new String[]{((JSONObject) o).optString("k"), ((JSONObject) o).optString("t")});
+      }
+      for (JSONObject g : gs) {
+        String d = g.optString("d");
+        if (d.compareTo(h0) < 0) continue;
+        String hh = g.optString("k");
+        prox.add(new String[]{d + " " + hh, fdm.format(fy.parse(d)) + (hh.isEmpty() ? "" : " " + hh) + " · " + g.optString("t")});
+      }
+      prox.sort((x, y) -> x[0].compareTo(y[0]));
+      if (!prox.isEmpty()) {
         StringBuilder b = new StringBuilder();
-        for (int k = 0; k < px.length(); k++) b.append(k > 0 ? "\n" : "").append(px.getString(k));
+        for (int k = 0; k < Math.min(prox.size(), 4); k++) b.append(k > 0 ? "\n" : "").append(prox.get(k)[1]);
         v.setTextViewText(R.id.prox, b.toString());
       } else if (s.has("mes")) v.setTextViewText(R.id.prox, "Nenhum compromisso nos próximos dias.");
     } catch (Exception ignored) {}

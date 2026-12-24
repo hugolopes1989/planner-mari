@@ -817,6 +817,12 @@ main section[hidden] { display: none; }
 .cardsel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
 .cardsel label { display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 14px; }
 
+.pill-g { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: #E8F0FE; color: #1A57C9; margin-left: 4px; vertical-align: 1px; }
+#codModal { position: fixed; inset: 0; z-index: 80; background: rgba(9,18,36,.92); display: none; align-items: center; justify-content: center; padding: 20px; }
+#codModal.on { display: flex; }
+#codModal .auth-box { max-width: 420px; }
+.codigo { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 800; letter-spacing: .06em; background: #fff; color: #0E1D36; border-radius: 14px; padding: 16px 10px; margin: 10px 0; word-break: break-all; text-align: center; }
+
 /* ================= NOTAS ================= */
 .cads { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .cads button { flex: none; border: 1.5px solid var(--c); background: transparent; min-height: 40px; }
@@ -863,6 +869,29 @@ main section[hidden] { display: none; }
     <p style="font-size:12px;opacity:.75;margin:12px 0 0">Suas anotações são criptografadas com a sua senha. Ninguém mais consegue lê-las, e por isso a senha não pode ser recuperada: guarde-a com carinho.</p>
     <button type="button" class="btn-manto" id="bioEntrar" hidden style="width:100%;margin-top:12px;min-height:48px">Desbloquear com a digital</button>
     <button type="button" class="auth-toggle" id="authSwitch">Primeiro acesso? Criar minha conta</button>
+    <button type="button" class="auth-toggle" id="esqueci" style="margin-top:4px">Esqueci minha senha</button>
+    <form id="fRec" hidden style="margin-top:14px">
+      <p style="margin:0 0 4px">Use o código de recuperação que você guardou quando criou a conta.</p>
+      <label>E-mail<input id="recEmail" type="email" autocomplete="email" required></label>
+      <label>Código de recuperação<input id="recCod" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required></label>
+      <label>Nova senha<input id="recNova" type="password" autocomplete="new-password" minlength="6" required></label>
+      <label>Repita a nova senha<input id="recConf" type="password" autocomplete="new-password" minlength="6" required></label>
+      <button type="submit" class="btn-ouro" id="recBtn">Criar nova senha</button>
+      <p id="recErro" aria-live="polite"></p>
+      <p style="font-size:12px;opacity:.8;margin:0">Sem o código? Se a digital estiver ativa neste celular, toque em “Desbloquear com a digital” e troque a senha em Conta.</p>
+    </form>
+  </div>
+</div>
+
+<!-- CÓDIGO DE RECUPERAÇÃO -->
+<div id="codModal" role="dialog" aria-label="Código de recuperação">
+  <div class="auth-box">
+    <h2 class="serif">Seu código de recuperação</h2>
+    <p>Se um dia você esquecer a senha, é com este código que você cria uma nova sem perder nada. Ninguém mais tem esse código: guarde num lugar seguro (foto, papel, gerenciador de senhas).</p>
+    <div class="codigo" id="codTxt"></div>
+    <button type="button" class="btn-manto" id="codCopiar" style="width:100%">Copiar código</button>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:14px;text-align:left"><input type="checkbox" id="codOk" style="width:22px;height:22px;min-height:0"> Já guardei meu código em um lugar seguro</label>
+    <button type="button" class="btn-ouro" id="codFechar" style="width:100%;margin-top:12px" disabled>Continuar</button>
   </div>
 </div>
 
@@ -1085,6 +1114,7 @@ main section[hidden] { display: none; }
             <select id="evCat" aria-label="Categoria"></select>
             <button type="submit" class="btn-manto">Adicionar</button>
           </div>
+          <label class="muted" id="evGWrap" hidden style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="evG" class="chk"> Salvar na agenda Google</label>
         </form>
         <ul class="l" id="evLista"></ul>
       </div>
@@ -1289,6 +1319,13 @@ main section[hidden] { display: none; }
         <p class="muted" style="margin:4px 0 0">Escolha o que aparece quando você abre o planner.</p>
         <div class="cardsel" id="pfCards"></div>
       </div>
+      <div class="card" id="pfGCard" hidden>
+        <h2>Agenda do Google</h2>
+        <p class="muted" style="margin:4px 0 0">Os compromissos da sua agenda aparecem no planner e nos widgets. Eles são lidos direto do celular e não vão para a nuvem do planner.</p>
+        <button type="button" class="btn-manto" id="pfGPerm" style="margin-top:12px">Permitir acesso à agenda</button>
+        <div id="pfGListas" class="cardsel"></div>
+        <label class="muted" id="pfGDefWrap" style="display:grid;gap:4px;margin-top:12px" hidden>Novos compromissos marcados para o Google vão para<select id="pfGDef"></select></label>
+      </div>
     </div>
   </section>
 
@@ -1335,6 +1372,7 @@ main section[hidden] { display: none; }
       </form>
       <p class="muted" style="margin:12px 0 0">Ao trocar a senha, sua chave de criptografia é protegida de novo com a senha nova. Se esquecer a senha, as anotações não podem ser recuperadas.</p>
       <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)"><h3>Digital neste aparelho</h3><p class="muted" style="margin:4px 0 10px" id="bioInfo">Depois de ativar, você abre o planner com a digital ou o desbloqueio do celular, sem digitar a senha.</p><div class="row"><button type="button" class="btn-ouro" id="bioAtivar">Ativar digital</button><button type="button" class="x" id="bioDesativar" hidden>Desativar neste aparelho</button></div><p id="bioMsg" style="margin:8px 0 0;font-weight:700" aria-live="polite"></p></div>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)"><h3>Código de recuperação</h3><p class="muted" style="margin:4px 0 10px">Serve para criar uma senha nova se você esquecer a atual. Gerar um novo invalida o anterior.</p><button type="button" class="btn-manto" id="codNovo">Gerar novo código</button></div>
       <button type="button" class="x" id="btnSair" style="margin-top:14px;color:var(--familia)">Sair / Trancar Planner</button>
     </div>
   </section>
@@ -1589,6 +1627,22 @@ main section[hidden] { display: none; }
   $('moreMenu').addEventListener('click', e => { if (e.target === $('moreMenu')) $('moreMenu').classList.remove('open'); });
 
   const evDe = d => Object.entries(S.eventos).filter(([, e]) => e.data === d).sort((a, b) => (a[1].hora || '99').localeCompare(b[1].hora || '99'));
+  /* Agenda do Google (lida direto do celular pelo app) */
+  let gCache = {};
+  const GA = () => { try { return !!(window.MariApp && window.MariApp.agendaPermissao && window.MariApp.agendaPermissao()); } catch (e) { return false; } };
+  function gMes(ym) {
+    if (gCache[ym]) return gCache[ym];
+    const m = {};
+    if (GA()) {
+      const nd = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+      try { JSON.parse(window.MariApp.agendaEventos(ym + '-01', ym + '-' + pad(nd))).forEach(e => { (m[e.d] = m[e.d] || []).push(e); }); } catch (e) {}
+      Object.values(m).forEach(l => l.sort((a, b) => a.k.localeCompare(b.k)));
+    }
+    return gCache[ym] = m;
+  }
+  const gDe = d => gMes(d.slice(0, 7))[d] || [];
+  const gLi = e => `<li><span class="tag" style="background:${esc(e.cor)}"></span><span><b>${esc(e.k)}</b> ${esc(e.t)}<span class="pill-g">Google</span></span></li>`;
+  const listaDia = d => [...evDe(d).map(x => [x[1].hora || '', evLi(x)]), ...gDe(d).map(e => [e.k, gLi(e)])].sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('');
   const famDe = d => Object.entries(S.familia).filter(([, f]) => f.data === d || (f.rep && f.data && f.data.slice(5) === d.slice(5) && d >= f.data.slice(0, 4) + '-01-01'));
   const proxima = f => { if (!f.rep) return f.data; let y = +hoje.slice(0, 4), d = y + f.data.slice(4); if (d < hoje) d = (y + 1) + f.data.slice(4); return d; };
   const evLi = ([id, e]) => `<li><span class="tag" style="background:${CATS[e.cat] || '#224375'}"></span><span><b>${esc(e.hora || '')}</b> ${esc(e.tit)}</span><button type="button" class="x" data-del="eventos" data-id="${esc(id)}" aria-label="Apagar">✕</button></li>`;
@@ -1630,10 +1684,10 @@ main section[hidden] { display: none; }
       ? hb.map(([id, x]) => `<button type="button" style="--c:${x.cor}" class="${(dh.hab || {})[id] ? 'on' : ''}" data-hb="${esc(id)}" data-d="${hoje}">${esc(x.nome)}</button>`).join('')
       : '<p class="muted" style="margin:0">Crie seus hábitos na aba <a href="#bemestar" style="color:var(--manto);font-weight:700">Bem-estar</a>.</p>';
 
-    const eh = evDe(hoje);
+    const eh = listaDia(hoje);
     const fh = famDe(hoje).map(([, f]) => `<li><span class="tag" style="background:var(--familia)"></span><span><b>Data especial:</b> ${esc(f.tit)}</span></li>`);
-    $('hjEv').innerHTML = (fh.length || eh.length)
-      ? fh.join('') + eh.map(evLi).join('')
+    $('hjEv').innerHTML = (fh.length || eh)
+      ? fh.join('') + eh
       : '<li><span class="muted">Dia livre de compromissos. Aproveite com paz!</span></li>';
 
     const cds = Object.values(S.familia)
@@ -1681,14 +1735,15 @@ main section[hidden] { display: none; }
       const k = ano + '-' + pad(mes + 1) + '-' + pad(d);
       const ev = evDe(k);
       const isFam = famDe(k).length > 0;
-      calHtml += `<button type="button" data-dia="${k}" class="${k === sel ? 'on ' : ''}${k === hoje ? 'td ' : ''}${isFam ? 'fam-day' : ''}">${d}<i>${ev.slice(0, 3).map(([, e]) => `<u style="background:${CATS[e.cat] || '#C69B2E'}"></u>`).join('')}</i></button>`;
+      calHtml += `<button type="button" data-dia="${k}" class="${k === sel ? 'on ' : ''}${k === hoje ? 'td ' : ''}${isFam ? 'fam-day' : ''}">${d}<i>${[...ev.map(([, e]) => CATS[e.cat] || '#C69B2E'), ...gDe(k).map(e => e.cor)].slice(0, 3).map(c => `<u style="background:${esc(c)}"></u>`).join('')}</i></button>`;
     }
     $('cal').innerHTML = calHtml;
     $('diaNome').textContent = fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' });
-    const es = evDe(sel);
+    const es = listaDia(sel);
     const fs = famDe(sel).map(([, f]) => `<li><span class="tag" style="background:var(--familia)"></span><span><b>Data da Família:</b> ${esc(f.tit)}</span></li>`);
-    $('evLista').innerHTML = (fs.length || es.length)
-      ? fs.join('') + es.map(evLi).join('')
+    $('evGWrap').hidden = !GA();
+    $('evLista').innerHTML = (fs.length || es)
+      ? fs.join('') + es
       : '<li><span class="muted">Nada marcado neste dia.</span></li>';
 
     /* SEMANA */
@@ -1702,7 +1757,7 @@ main section[hidden] { display: none; }
 
     $('wDias').innerHTML = Array.from({ length: 7 }, (_, i) => {
       const d = addD(wk, i), ev = evDe(d), fmDay = famDe(d), p = Math.min(pontos(d), 4);
-      const labels = [...fmDay.map(([, f]) => '♥ ' + esc(f.tit)), ...ev.map(([, e]) => esc(e.tit))];
+      const labels = [...fmDay.map(([, f]) => '♥ ' + esc(f.tit)), ...ev.map(([, e]) => esc(e.tit)), ...gDe(d).map(e => esc(e.t))];
       const bfMini = p >= 4 ? `<img src="assets/borboleta.webp" alt="Dia completo" style="width:28px;height:auto;display:block;filter:hue-rotate(${BF_HUES[parse(d).getDate() % BF_HUES.length]}deg)">` : '';
       return `<div class="cd"><span><strong>${DIAS[parse(d).getDay()].slice(0, 3)} ${parse(d).getDate()}</strong> · ${labels.length ? labels.join(', ') : '<span class="muted">livre</span>'}</span><span>${bfMini}</span></div>`;
     }).join('');
@@ -1954,6 +2009,16 @@ main section[hidden] { display: none; }
     if (tab === 'jeito') {
       keep('pfNome', S.cfg.prefs?.nome || ''); keep('pfSono', p.metaSono); keep('pfPag', p.metaPag);
       $('pfTemas').innerHTML = Object.entries(TEMAS).map(([k, t]) => `<button type="button" data-tema="${k}" class="${p.cor === k ? 'on' : ''}" style="background:linear-gradient(135deg,${t[2]},${t[1]})" aria-label="${t[3]}" title="${t[3]}"></button>`).join('');
+      $('pfGCard').hidden = !window.MariApp;
+      if (window.MariApp) {
+        const ok = GA(), off = p.gcalOff || [];
+        let ls = []; try { ls = ok ? JSON.parse(window.MariApp.agendaListas()) : []; } catch (e) {}
+        $('pfGPerm').hidden = ok;
+        $('pfGListas').innerHTML = ls.map(c => `<label><input type="checkbox" class="chk" data-gcal="${esc(c.id)}" ${off.includes(c.id) ? '' : 'checked'}><span class="tag" style="background:${esc(c.cor)}"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(c.nome)}</span></label>`).join('');
+        const esc2 = ls.filter(c => c.escreve);
+        $('pfGDefWrap').hidden = !esc2.length;
+        if (!$('pfGDef').contains(document.activeElement)) $('pfGDef').innerHTML = esc2.map(c => `<option value="${esc(c.id)}" ${String(p.gcalDef) === c.id ? 'selected' : ''}>${esc(c.nome)}${c.conta && c.conta !== c.nome ? ' · ' + esc(c.conta) : ''}</option>`).join('');
+      }
       $('pfCards').innerHTML = Object.entries(CARD_NOMES).map(([k, n]) => `<label><input type="checkbox" class="chk" data-pfcard="${k}" ${p.cards[k] ? 'checked' : ''}> ${n}</label>`).join('');
     }
   }
@@ -1969,6 +2034,11 @@ main section[hidden] { display: none; }
   document.addEventListener('change', e => {
     const t = e.target, d = t.dataset, id = t.id, num = () => Math.max(0, parseFloat(t.value) || 0);
     if (d.sdei || d.sacd) { const k = d.sdei || d.sacd, x = { ...dia(k), [d.sdei ? 'deitei' : 'acordei']: t.value }; x.sono = horasSono(x); setDia(k, x); }
+    else if (d.gcal) {
+      const off = new Set(pref().gcalOff || []); t.checked ? off.delete(d.gcal) : off.add(d.gcal);
+      const l = [...off]; try { window.MariApp.agendaDesligar(l.join(',')); } catch (e) {} gCache = {}; setPref({ gcalOff: l });
+    }
+    else if (id === 'pfGDef') setPref({ gcalDef: t.value });
     else if (d.pfcard) { const c = { ...pref().cards, [d.pfcard]: t.checked ? 1 : 0 }; setPref({ cards: c }); }
     else if (id === 'dnMeta') setPref({ metaEcon: num() });
     else if (id === 'dnMes') { dnMesSel = t.value; render(); }
@@ -1977,6 +2047,7 @@ main section[hidden] { display: none; }
     else if (id === 'pfSono') setPref({ metaSono: Math.min(12, Math.max(4, parseFloat(t.value) || 7.5)) });
     else if (id === 'pfPag') setPref({ metaPag: Math.max(1, parseInt(t.value) || 20) });
   });
+  $('pfGPerm').addEventListener('click', () => { try { window.MariApp.agendaPedir(); } catch (e) {} });
   $('fSeq').addEventListener('submit', e => { e.preventDefault(); put('sequencias', uid(), { nome: $('sqNome').value.trim(), inicio: $('sqDesde').value && $('sqDesde').value <= hoje ? $('sqDesde').value : hoje, rec: 0, t: Date.now() }); e.target.reset(); });
 
   /* ---------- Eventos ---------- */
@@ -2028,7 +2099,16 @@ main section[hidden] { display: none; }
   });
 
   const form = (id, fn) => $(id).addEventListener('submit', e => { e.preventDefault(); fn(); e.target.reset(); if (id === 'fFam') $('fmRep').checked = true; });
-  form('fEv', () => put('eventos', uid(), { data: sel, hora: $('evHora').value, tit: $('evTit').value.trim(), cat: $('evCat').value }));
+  form('fEv', () => {
+    const o = { data: sel, hora: $('evHora').value, tit: $('evTit').value.trim(), cat: $('evCat').value };
+    if ($('evG').checked && GA()) {
+      let cal = pref().gcalDef;
+      if (!cal) { try { cal = (JSON.parse(window.MariApp.agendaListas()).find(c => c.escreve) || {}).id; } catch (e) {} }
+      if (cal && window.MariApp.agendaCriar(String(cal), o.tit, o.data, o.hora)) { gCache = {}; render(); return; }
+      status('Não deu para salvar na agenda Google. Salvei no planner.');
+    }
+    put('eventos', uid(), o);
+  });
   form('fMeta', () => put('metas', uid(), { tit: $('mtTit').value.trim(), area: $('mtArea').value, etapas: [], t: Date.now() }));
   form('fComp', () => put('compras', uid(), { tit: $('cpTit').value.trim(), ok: false, t: Date.now() }));
   form('fFam', () => put('familia', uid(), { tit: $('fmTit').value.trim(), data: $('fmData').value, rep: $('fmRep').checked }));
@@ -2059,24 +2139,92 @@ main section[hidden] { display: none; }
   const erro = (m, ok) => { $('authErro').style.color = ok ? '#A8E6CF' : '#FFB4C0'; $('authErro').textContent = m; };
   const traduz = m => /Invalid login/i.test(m) ? 'E-mail ou senha incorretos.' : /já tem dona|Database error saving new user/i.test(m) ? 'Este planner já tem uma dona. Use “Já tenho conta · Entrar”.' : /Password should/i.test(m) ? 'A senha precisa ter pelo menos 6 caracteres.' : /rate limit/i.test(m) ? 'Muitas tentativas. Espere um pouco e tente de novo.' : m;
 
+  /* ---------- Código de recuperação ---------- */
+  const ALF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const novoCodigo = () => Array.from(rnd(20), b => ALF[b & 31]).join('').match(/.{4}/g).join('-');
+  const normCod = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function camposRec(codigo) {
+    const n = normCod(codigo), w = await embrulhar(n, await crypto.subtle.exportKey('raw', DEK));
+    return { rsalt: w.salt, riv: w.iv, rwrapped: w.wrapped, rhash: await sha('verif:' + n) };
+  }
+  function mostrarCodigo(c) { $('codTxt').textContent = c; $('codOk').checked = false; $('codFechar').disabled = true; $('codModal').classList.add('on'); }
+  $('codOk').addEventListener('change', e => { $('codFechar').disabled = !e.target.checked; });
+  $('codFechar').addEventListener('click', () => { $('codModal').classList.remove('on'); $('codTxt').textContent = ''; });
+  $('codCopiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('codTxt').textContent); $('codCopiar').textContent = 'Copiado!'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('codTxt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('codCopiar').textContent = 'Selecionado: copie pelo menu'; }
+    setTimeout(() => { $('codCopiar').textContent = 'Copiar código'; }, 2500);
+  });
+  $('codNovo').addEventListener('click', async () => {
+    if (!DEK) return;
+    try {
+      const c = novoCodigo();
+      const { error } = await supa.from('planner_keys').update(await camposRec(c)).not('user_id', 'is', null);
+      if (error) throw error;
+      mostrarCodigo(c);
+    } catch (e) { status('Não foi possível gerar o código agora. Tente de novo.'); }
+  });
+
   async function abrirCofre(senha) {
-    const { data: k, error } = await supa.from('planner_keys').select('salt,iv,wrapped').maybeSingle();
+    const { data: k, error } = await supa.from('planner_keys').select('salt,iv,wrapped,rhash').maybeSingle();
     if (error) throw error;
     if (k) {
       DEK = await desembrulhar(senha, k);
       await carregarTudo();
+      if (!k.rhash) {
+        const c = novoCodigo();
+        const { error: e3 } = await supa.from('planner_keys').update(await camposRec(c)).not('user_id', 'is', null);
+        if (!e3) setTimeout(() => mostrarCodigo(c), 400);
+      }
     } else {
       const chave = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
       const w = await embrulhar(senha, await crypto.subtle.exportKey('raw', chave));
-      const { error: e2 } = await supa.from('planner_keys').insert(w);
-      if (e2) throw e2;
       DEK = chave;
+      const c = novoCodigo();
+      const { error: e2 } = await supa.from('planner_keys').insert({ ...w, ...(await camposRec(c)) });
+      if (e2) { DEK = null; throw e2; }
+      setTimeout(() => mostrarCodigo(c), 400);
       limpar();
       const { data: seed } = await supa.from('planner_seed').select('id,tit,data,rep');
       (seed || []).forEach(o => { S.familia[o.id] = { tit: o.tit, data: o.data, rep: o.rep }; agendar('familia', o.id, 0); });
       if (seed?.length) setTimeout(() => supa.from('planner_seed').delete().neq('id', ''), 4000);
     }
   }
+
+  let modoRec = false;
+  $('esqueci').addEventListener('click', () => {
+    modoRec = !modoRec;
+    $('fRec').hidden = !modoRec; $('fAuth').hidden = modoRec; $('authSwitch').hidden = modoRec;
+    $('esqueci').textContent = modoRec ? 'Voltar para o login' : 'Esqueci minha senha';
+    if (modoRec) { $('recEmail').value = $('authEmail').value; $('recErro').textContent = ''; }
+  });
+  $('fRec').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('recEmail').value.trim().toLowerCase(), cod = normCod($('recCod').value), nova = $('recNova').value;
+    const msg = (t, ok) => { $('recErro').style.color = ok ? '#A8E6CF' : '#FFB4C0'; $('recErro').textContent = t; };
+    if (nova !== $('recConf').value) return msg('As duas senhas novas estão diferentes.');
+    $('recBtn').disabled = true; msg('Verificando o código…', true);
+    try {
+      const r = await fetch(SUPABASE_URL + '/functions/v1/recuperar-senha', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ email, codigo: cod, senha: nova }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || 'Não foi possível recuperar.');
+      const si = await supa.auth.signInWithPassword({ email, password: nova });
+      if (si.error) throw si.error;
+      const { data: k, error } = await supa.from('planner_keys').select('rsalt,riv,rwrapped').maybeSingle();
+      if (error || !k) throw error || new Error('Chave não encontrada.');
+      DEK = await desembrulhar(cod, { salt: k.rsalt, iv: k.riv, wrapped: k.rwrapped });
+      const w = await embrulhar(nova, await crypto.subtle.exportKey('raw', DEK));
+      const u = await supa.from('planner_keys').update({ ...w, updated_at: new Date().toISOString() }).not('user_id', 'is', null);
+      if (u.error) throw u.error;
+      userEmail = email; $('authEmail').value = email;
+      await carregarTudo();
+      e.target.reset(); $('esqueci').click();
+      autenticado = true; document.body.classList.remove('bloqueado');
+      status('Senha nova criada! Tudo salvo e protegido.'); aplicarPendentes(); render();
+    } catch (err) { msg(err?.name === 'OperationError' ? 'Código de recuperação incorreto.' : traduz(err?.message || 'Não foi possível recuperar.')); }
+    finally { $('recBtn').disabled = false; }
+  });
 
   $('fAuth').addEventListener('submit', async e => {
     e.preventDefault();
@@ -2144,7 +2292,7 @@ main section[hidden] { display: none; }
     clearTimeout(widgetTimer);
     widgetTimer = setTimeout(() => {
       const dh = dia(hoje);
-      const ev = [...famDe(hoje).map(([, f]) => '♥ ' + f.tit), ...evDe(hoje).map(([, e]) => (e.hora ? e.hora + ' ' : '') + e.tit)];
+      const ev = [...famDe(hoje).map(([, f]) => ({ k: '', t: '♥ ' + f.tit })), ...evDe(hoje).map(([, e]) => ({ k: e.hora || '', t: (e.hora ? e.hora + ' ' : '') + e.tit }))];
       const ym = hoje.slice(0, 7), nd = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate(), dias = {};
       for (let i = 1; i <= nd; i++) {
         const k = ym + '-' + pad(i), c = evDe(k).map(([, e]) => CATS[e.cat] || '#C69B2E').slice(0, 3), f = famDe(k).length > 0;
@@ -2153,14 +2301,15 @@ main section[hidden] { display: none; }
       const prox = [];
       for (let i = 0; i < 60 && prox.length < 4; i++) {
         const k = addD(hoje, i), dd = fmt(k, { day: '2-digit', month: '2-digit' });
-        famDe(k).forEach(([, f]) => prox.length < 4 && prox.push(dd + ' · ' + f.tit));
-        evDe(k).forEach(([, e]) => prox.length < 4 && prox.push(dd + (e.hora ? ' ' + e.hora : '') + ' · ' + e.tit));
+        famDe(k).forEach(([, f]) => prox.length < 4 && prox.push({ k: k + ' ', t: dd + ' · ' + f.tit }));
+        evDe(k).forEach(([, e]) => prox.length < 4 && prox.push({ k: k + ' ' + (e.hora || ''), t: dd + (e.hora ? ' ' + e.hora : '') + ' · ' + e.tit }));
       }
       try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
     }, 400);
   }
   function aplicarPendentes() {
     if (!APP || !DEK) return;
+    try { APP.agendaDesligar((pref().gcalOff || []).join(',')); } catch (e) {} gCache = {};
     let f = [];
     try { f = JSON.parse(APP.pendentes() || '[]'); } catch (e) {}
     f.forEach(a => { if (a.t === 'agua' && a.d) setDia(a.d, { agua: Math.min(8, Math.max(dia(a.d).agua || 0, a.v || 0)) }); });
@@ -2182,7 +2331,9 @@ main section[hidden] { display: none; }
     if (document.visibilityState === 'hidden') saiuEm = Date.now();
     else if (saiuEm && Date.now() - saiuEm > 5 * 60 * 1000) trancar();
   });
+  window.__mariAgenda = () => { gCache = {}; render(); };
   window.__mariVoltou = async () => {
+    gCache = {};
     if (!DEK) { setTimeout(pedirDigital, 350); return; }
     try { if (!pendentes) { await carregarTudo(); } } catch (e) {}
     aplicarPendentes(); render();

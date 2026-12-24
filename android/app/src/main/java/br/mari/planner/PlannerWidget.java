@@ -61,8 +61,16 @@ public class PlannerWidget extends AppWidgetProvider {
           if (o.optString("t").isEmpty()) continue;
           b.append(o.optBoolean("ok") ? "✓ " : "○ ").append(o.optString("t")).append('\n');
         }
+        java.util.List<String[]> lista = new java.util.ArrayList<>();
         JSONArray ev = s.optJSONArray("ev");
-        for (int k = 0; ev != null && k < Math.min(ev.length(), 3); k++) b.append("• ").append(ev.getString(k)).append('\n');
+        for (int k = 0; ev != null && k < ev.length(); k++) {
+          Object o = ev.get(k);
+          if (o instanceof JSONObject) lista.add(new String[]{((JSONObject) o).optString("k"), ((JSONObject) o).optString("t")});
+          else lista.add(new String[]{"", String.valueOf(o)});
+        }
+        for (JSONObject g : Agenda.eventos(c, hoje(), hoje())) lista.add(new String[]{g.optString("k"), (g.optString("k").isEmpty() ? "" : g.optString("k") + " ") + g.optString("t")});
+        lista.sort((x, y) -> x[0].compareTo(y[0]));
+        for (int k = 0; k < Math.min(lista.size(), 3); k++) b.append("• ").append(lista.get(k)[1]).append('\n');
         if (b.length() == 0) b.append("Dia livre. Que tal escolher suas 3 prioridades?");
       }
       v.setTextViewText(R.id.corpo, b.toString().trim());
