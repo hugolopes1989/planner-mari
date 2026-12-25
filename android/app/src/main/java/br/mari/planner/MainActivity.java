@@ -60,7 +60,7 @@ public class MainActivity extends AppCompatActivity {
   @Override protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
     String s = secao(i);
-    if (!s.isEmpty()) web.evaluateJavascript("location.hash='" + s + "'", null);
+    if (!s.isEmpty()) web.evaluateJavascript("if(location.hash==='" + s + "'){window.dispatchEvent(new HashChangeEvent('hashchange'))}else{location.hash='" + s + "'}", null);
   }
   @Override public void onRequestPermissionsResult(int req, @NonNull String[] p, @NonNull int[] r) {
     super.onRequestPermissionsResult(req, p, r);
@@ -143,6 +143,7 @@ public class MainActivity extends AppCompatActivity {
       PlannerWidget.atualizarTodos(MainActivity.this);
       CalendarioWidget.atualizarTodos(MainActivity.this);
       NotasWidget.atualizarTodos(MainActivity.this);
+      NotaWidget.atualizarTodos(MainActivity.this);
     }
     @JavascriptInterface public String pendentes() {
       String f = prefs.getString("fila", "[]");
@@ -174,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
       PlannerWidget.atualizarTodos(MainActivity.this);
       CalendarioWidget.atualizarTodos(MainActivity.this);
       NotasWidget.atualizarTodos(MainActivity.this);
+      NotaWidget.atualizarTodos(MainActivity.this);
     }
   }
 }

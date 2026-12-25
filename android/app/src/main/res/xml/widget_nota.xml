@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:minWidth="140dp" android:minHeight="180dp"
+  android:targetCellWidth="2" android:targetCellHeight="3"
+  android:minResizeWidth="110dp" android:minResizeHeight="90dp"
+  android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+  android:updatePeriodMillis="0" android:initialLayout="@layout/widget_nota"
+  android:previewLayout="@layout/widget_nota" android:description="@string/widget_nota_desc"
+  android:configure="br.mari.planner.NotaEscolha"
+  android:widgetFeatures="reconfigurable|configuration_optional" />

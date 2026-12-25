@@ -31,5 +31,16 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_notas" />
     </receiver>
+    <receiver android:name=".NotaWidget" android:exported="true" android:label="Planner da Mari · Nota">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nota" />
+    </receiver>
+    <activity android:name=".NotaEscolha" android:exported="true" android:theme="@style/Theme.AppCompat.DayNight.Dialog" android:excludeFromRecents="true" android:taskAffinity="br.mari.planner.escolha">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

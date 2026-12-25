@@ -1614,6 +1614,7 @@ main section[hidden] { display: none; }
 
   function route() {
     tab = (location.hash || '#hoje').slice(1);
+    if (tab.startsWith('nota-')) { notaSel = tab.slice(5); const n = S.notas[notaSel]; if (n) notaCad = n.cad; tab = 'notas'; }
     if (tab.startsWith('notas-')) { const x = tab.slice(6); if (x === 'nova') novaNotaPend = true; else { notaCad = x; notaSel = null; } tab = 'notas'; }
     if (!$('s-' + tab)) tab = 'hoje';
     document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== 's-' + tab);
@@ -2309,7 +2310,9 @@ main section[hidden] { display: none; }
         const l = [...famDe(d).map(([, f]) => ({ t: f.tit, cor: '#B85D6F', a: 1 })), ...evDe(d).map(([, e]) => ({ t: e.tit, cor: CATS[e.cat] || '#C69B2E', a: 0, k: e.hora || '' }))];
         if (l.length) evd[d] = l;
       }
-      try { APP.widget(JSON.stringify({ evd, d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
+      const notasW = Object.entries(S.notas).sort((a, b) => (b[1].up || 0) - (a[1].up || 0)).slice(0, 60)
+        .map(([id, n]) => ({ id, tit: n.tit || 'Sem título', txt: (n.txt || '').slice(0, 2000), cad: S.cadernos[n.cad]?.nome || '', cor: S.cadernos[n.cad]?.cor || '#224375' }));
+      try { APP.widget(JSON.stringify({ notasW, evd, d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
     }, 400);
   }
   function aplicarPendentes() {
