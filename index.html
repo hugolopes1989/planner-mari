@@ -2304,7 +2304,12 @@ main section[hidden] { display: none; }
         famDe(k).forEach(([, f]) => prox.length < 4 && prox.push({ k: k + ' ', t: dd + ' · ' + f.tit }));
         evDe(k).forEach(([, e]) => prox.length < 4 && prox.push({ k: k + ' ' + (e.hora || ''), t: dd + (e.hora ? ' ' + e.hora : '') + ' · ' + e.tit }));
       }
-      try { APP.widget(JSON.stringify({ d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
+      const evd = {}, y0 = +hoje.slice(0, 4), m0 = +hoje.slice(5, 7);
+      for (let d = iso(new Date(y0, m0 - 2, 1)), fimR = iso(new Date(y0, m0 + 3, 0)); d <= fimR; d = addD(d, 1)) {
+        const l = [...famDe(d).map(([, f]) => ({ t: f.tit, cor: '#B85D6F', a: 1 })), ...evDe(d).map(([, e]) => ({ t: e.tit, cor: CATS[e.cat] || '#C69B2E', a: 0, k: e.hora || '' }))];
+        if (l.length) evd[d] = l;
+      }
+      try { APP.widget(JSON.stringify({ evd, d: hoje, ola: ola, frase: fraseDo(hoje), prio: (dh.prio || []).map(x => ({ t: x?.t || '', ok: !!x?.ok })), ev, agua: dh.agua || 0, mes: { a: +ym.slice(0, 4), m: +ym.slice(5, 7), dias }, prox, cad: cadsOrd().slice(0, 6).map(([id, c]) => ({ id, nome: c.nome, cor: c.cor, n: notasDe(id).length })) })); } catch (e) {}
     }, 400);
   }
   function aplicarPendentes() {
